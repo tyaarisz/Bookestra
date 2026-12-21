@@ -4,7 +4,7 @@ import { useAuth } from '../lib/auth'
 import { ambilSuapan } from '../lib/posts'
 import PostCard from '../components/PostCard'
 import Icon from '../components/Icon'
-import { Avatar, Memuat, Kosong } from '../components/ui'
+import { Avatar, Memuat, Kosong, Loceng } from '../components/ui'
 
 const TAPIS = [['semua', 'Untuk Anda'], ['mengikuti', 'Mengikuti'], ['penulis', 'Penulis'], ['penerbit', 'Penerbit'], ['ulasan', 'Ulasan']]
 
@@ -35,7 +35,7 @@ export default function Feed() {
         <Link to="/" className="jenama"><span className="logo"><Icon name="quill" size={18} stroke="#fff" width={2.2} /></span><h1>MyBookestra</h1></Link>
         <div className="topbar-kanan">
           <Link to="/teroka" className="ikon-btn" aria-label="Cari"><Icon name="search" /></Link>
-          <Link to="/mesej" className="ikon-btn" aria-label="Mesej"><Icon name="msg" /></Link>
+          <Loceng />
         </div>
       </header>
 

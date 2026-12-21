@@ -15,6 +15,11 @@ import KedaiPenjual from './pages/KedaiPenjual'
 import MohonJual from './pages/MohonJual'
 import BorangBuku from './pages/BorangBuku'
 import Admin from './pages/Admin'
+import Karya from './pages/Karya'
+import Cerita from './pages/Cerita'
+import Baca from './pages/Baca'
+import StudioCerita from './pages/StudioCerita'
+import EditorBab from './pages/EditorBab'
 import { LogMasuk, Daftar, LupaKataLaluan, TukarKataLaluan } from './pages/Auth'
 
 // Halaman yang tidak memaparkan navigasi bawah
@@ -24,7 +29,7 @@ export default function App() {
   const { memuat } = useAuth()
   const { pathname } = useLocation()
   if (memuat) return <div className="app"><Memuat /></div>
-  const nav = !TANPA_NAV.includes(pathname) && !pathname.startsWith('/post/') && !pathname.startsWith('/kedai/buku/') && !pathname.startsWith('/jual/')
+  const nav = !TANPA_NAV.includes(pathname) && !pathname.startsWith('/post/') && !pathname.startsWith('/kedai/buku/') && !pathname.startsWith('/jual/') && !pathname.startsWith('/cerita/') && !pathname.startsWith('/tulis/')
   return (
     <div className={'app' + (nav ? ' ada-nav' : '')}>
       <Routes>
@@ -43,6 +48,11 @@ export default function App() {
         <Route path="/jual/tambah" element={<BorangBuku />} />
         <Route path="/jual/sunting/:id" element={<BorangBuku />} />
         <Route path="/admin" element={<Admin />} />
+        <Route path="/karya" element={<Karya />} />
+        <Route path="/cerita/:id" element={<Cerita />} />
+        <Route path="/cerita/:id/bab/:no" element={<Baca />} />
+        <Route path="/tulis/cerita/:id" element={<StudioCerita />} />
+        <Route path="/tulis/cerita/:id/bab/:babId" element={<EditorBab />} />
         <Route path="/log-masuk" element={<LogMasuk />} />
         <Route path="/daftar" element={<Daftar />} />
         <Route path="/lupa-kata-laluan" element={<LupaKataLaluan />} />

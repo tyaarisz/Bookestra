@@ -5,7 +5,7 @@ import { useAuth } from '../lib/auth'
 import { KATEGORI, LISTING_SELECT, statusPenjual } from '../lib/kedai'
 import Icon from '../components/Icon'
 import KadBuku from '../components/KadBuku'
-import { Avatar, Lencana, Memuat, Kosong } from '../components/ui'
+import { Avatar, Lencana, Memuat, Kosong, Loceng } from '../components/ui'
 
 export default function Kedai() {
   const { user } = useAuth()
@@ -38,7 +38,7 @@ export default function Kedai() {
   return (
     <>
       <header className="topbar"><h1 className="topbar-tajuk besar">Kedai</h1>
-        {saya?.penjual?.aktif && <div className="topbar-kanan"><Link to="/jual/tambah" className="btn btn-utama btn-kecil"><Icon name="plus" size={16} stroke="#fff" width={2.4} />Tambah buku</Link></div>}
+        <div className="topbar-kanan">{saya?.penjual?.aktif && <Link to="/jual/tambah" className="btn btn-utama btn-kecil"><Icon name="plus" size={16} stroke="#fff" width={2.4} />Tambah buku</Link>}<Loceng /></div>
       </header>
       <div className="kad kedai-atas">
         <div className="sepanduk">

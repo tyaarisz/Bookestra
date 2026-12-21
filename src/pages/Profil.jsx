@@ -5,11 +5,13 @@ import { useAuth } from '../lib/auth'
 import { ambilSuapan, POST_SELECT, lengkapkanStatus } from '../lib/posts'
 import { ringkasNombor } from '../lib/utils'
 import { statusPenjual } from '../lib/kedai'
+import { STORY_SELECT } from '../lib/karya'
+import KadCerita, { StatusCerita } from '../components/KadCerita'
 import PostCard from '../components/PostCard'
 import Icon from '../components/Icon'
 import { Avatar, Lencana, Disahkan, Memuat, Kosong} from '../components/ui'
 
-const TAB = [['post', 'Post'], ['ulasan', 'Ulasan'], ['media', 'Media'], ['disimpan', 'Disimpan']]
+const TAB = [['post', 'Post'], ['karya', 'Karya'], ['ulasan', 'Ulasan'], ['disimpan', 'Disimpan']]
 
 export default function Profil() {
   const { username } = useParams()
@@ -42,7 +44,10 @@ export default function Profil() {
     if (!p) return
     (async () => {
       setMemuat(true)
-      if (tab === 'disimpan') {
+      if (tab === 'karya') {
+        const { data } = await supabase.from('stories').select(STORY_SELECT).eq('author_id', p.id).neq('status', 'draf').order('updated_at', { ascending: false })
+        setPosts((data ?? []).map((s) => ({ ...s, _cerita: true })))
+      } else if (tab === 'disimpan') {
         const { data } = await supabase.from('bookmarks').select(`created_at, post:posts(${POST_SELECT})`).eq('user_id', user.id).order('created_at', { ascending: false }).limit(30)
         setPosts(await lengkapkanStatus((data ?? []).map((r) => r.post).filter(Boolean), user.id))
       } else {
@@ -126,10 +131,11 @@ export default function Profil() {
         ))}
       </div>
       <div className="senarai">
-        {!memuat && posts.map((x) => <PostCard key={x.id} post={x} onPadam={(id) => setPosts((a) => a.filter((q) => q.id !== id))} />)}
+        {!memuat && tab === 'karya' && posts.length > 0 && <div className="kad seksyen">{posts.map((s) => <KadCerita key={s.id} s={s} meta={s.genre} kanan={<StatusCerita status={s.status} />} />)}</div>}
+        {!memuat && tab !== 'karya' && posts.map((x) => <PostCard key={x.id} post={x} onPadam={(id) => setPosts((a) => a.filter((q) => q.id !== id))} />)}
       </div>
       {memuat && <Memuat />}
-      {!memuat && posts.length === 0 && <Kosong tajuk={{ post: 'Belum ada post', ulasan: 'Belum ada ulasan', media: 'Belum ada gambar', disimpan: 'Tiada post disimpan' }[tab]} />}
+      {!memuat && posts.length === 0 && <Kosong tajuk={{ post: 'Belum ada post', karya: 'Belum ada karya diterbitkan', ulasan: 'Belum ada ulasan', disimpan: 'Tiada post disimpan' }[tab]} />}
     </>
   )
 }

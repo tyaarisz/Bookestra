@@ -13,6 +13,9 @@ const GAYA = {
   ikut: ['user', '#1D4ED8', 'mula mengikuti anda'],
   kongsi: ['repost', '#7C3AED', 'berkongsi semula post anda'],
   sebut: ['comment', '#A1490B', 'menyebut anda'],
+  bab_baru: ['bookopen', '#0F766E', 'menerbitkan bab baharu'],
+  komen_bab: ['comment', '#0F766E', 'mengulas bab dalam karya anda'],
+  undi_bab: ['star', '#B45309', 'mengundi bab anda'],
   penjual_lulus: ['store', '#0F766E', 'meluluskan permohonan penjual anda. Kedai anda kini dibuka!'],
   penjual_tolak: ['store', '#BE123C', 'telah menyemak permohonan penjual anda'],
 }
@@ -28,7 +31,7 @@ export default function Notifikasi() {
 
   async function muat() {
     const { data } = await supabase.from('notifications')
-      .select(`*, actor:profiles!notifications_actor_id_fkey(${AUTHOR_FIELDS}), post:posts(id, isi, petikan), comment:comments(id, isi)`)
+      .select(`*, actor:profiles!notifications_actor_id_fkey(${AUTHOR_FIELDS}), post:posts(id, isi, petikan), comment:comments(id, isi), story:stories(id, tajuk), chapter:chapters(id, no, tajuk)`)
       .eq('recipient_id', user.id).order('created_at', { ascending: false }).limit(60)
     setSenarai(data ?? [])
   }
@@ -67,10 +70,10 @@ export default function Notifikasi() {
       <div className="notif-senarai">
         {senarai?.map((n) => {
           const [ikon, warna, ayat] = GAYA[n.jenis]
-          const ke = n.jenis === 'ikut' ? `/u/${n.actor.username}` : n.jenis.startsWith('penjual') ? '/jual/mohon' : n.post ? `/post/${n.post.id}` : '#'
+          const ke = n.jenis === 'ikut' ? `/u/${n.actor.username}` : n.jenis.startsWith('penjual') ? '/jual/mohon' : n.chapter && n.story ? `/cerita/${n.story.id}/bab/${n.chapter.no}` : n.story ? `/cerita/${n.story.id}` : n.post ? `/post/${n.post.id}` : '#'
           const k = kumpulan(n.created_at)
           const tajuk = k !== label ? (label = k) : null
-          const petik = n.comment?.isi ?? n.post?.isi ?? n.post?.petikan
+          const petik = n.story ? `${n.story.tajuk}${n.chapter ? ` — Bab ${n.chapter.no}${n.chapter.tajuk ? `: ${n.chapter.tajuk}` : ''}` : ''}` : n.comment?.isi ?? n.post?.isi ?? n.post?.petikan
           return (
             <div key={n.id}>
               {tajuk && <div className="notif-kumpulan">{tajuk}</div>}

@@ -46,8 +46,18 @@ export function TopBar({ tajuk, kembali, kanan }) {
   )
 }
 
+export function Loceng() {
+  const { belumBaca, user } = useAuth()
+  if (!user) return null
+  return (
+    <Link to="/notifikasi" className="ikon-btn loceng" aria-label={belumBaca ? `Notifikasi, ${belumBaca} belum dibaca` : 'Notifikasi'}>
+      <Icon name="bell" />{belumBaca > 0 && <span className="titik-kiraan">{belumBaca > 99 ? '99+' : belumBaca}</span>}
+    </Link>
+  )
+}
+
 export function BottomNav() {
-  const { belumBaca, profil } = useAuth()
+  const { profil } = useAuth()
   const item = (to, ikon, label, extra) => (
     <NavLink to={to} end={to === '/'} className={({ isActive }) => 'nav-item' + (isActive ? ' aktif' : '')}>
       <span className="nav-ikon"><Icon name={ikon} size={23} />{extra}</span>
@@ -59,7 +69,7 @@ export function BottomNav() {
       {item('/', 'home', 'Utama')}
       {item('/kedai', 'store', 'Kedai')}
       <Link to="/tulis" className="nav-cipta" aria-label="Cipta post"><Icon name="plus" size={26} stroke="#fff" width={2.4} /></Link>
-      {item('/notifikasi', 'bell', 'Notifikasi', belumBaca > 0 && <span className="titik-kiraan">{belumBaca > 99 ? '99+' : belumBaca}</span>)}
+      {item('/karya', 'bookopen', 'Karya')}
       {item(profil ? `/u/${profil.username}` : '/log-masuk', 'user', 'Profil')}
     </nav>
   )

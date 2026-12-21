@@ -7,9 +7,9 @@ export default function Kulit({ buku, lebar = 104 }) {
     return <img src={buku.kulit_url} alt={`Kulit buku ${buku.tajuk}`} className="kulit" style={{ width: lebar, height: tinggi }} loading="lazy" />
   }
   return (
-    <div className="kulit kulit-teks" aria-hidden="true" style={{ width: lebar, height: tinggi, background: warnaDari(buku.id), fontSize: Math.max(8, Math.round(lebar / 8.5)) }}>
-      <b>{buku.tajuk}</b>
-      {lebar > 60 && <span>{buku.penulis}</span>}
+    <div className="kulit kulit-teks" aria-hidden="true" style={{ width: lebar, height: tinggi, background: warnaDari(buku.id), fontSize: Math.max(8, Math.round(lebar / 8.5)), padding: `${Math.round(lebar * 0.1)}px ${Math.round(lebar * 0.1)}px ${Math.round(lebar * 0.1)}px ${Math.round(lebar * 0.14)}px` }}>
+      {lebar >= 70 && <b>{buku.tajuk}</b>}
+      {lebar >= 70 && <span>{buku.penulis}</span>}
     </div>
   )
 }
