@@ -57,7 +57,7 @@ export function BottomNav() {
   return (
     <nav className="bottomnav" aria-label="Navigasi utama">
       {item('/', 'home', 'Utama')}
-      {item('/teroka', 'compass', 'Teroka')}
+      {item('/kedai', 'store', 'Kedai')}
       <Link to="/tulis" className="nav-cipta" aria-label="Cipta post"><Icon name="plus" size={26} stroke="#fff" width={2.4} /></Link>
       {item('/notifikasi', 'bell', 'Notifikasi', belumBaca > 0 && <span className="titik-kiraan">{belumBaca > 99 ? '99+' : belumBaca}</span>)}
       {item(profil ? `/u/${profil.username}` : '/log-masuk', 'user', 'Profil')}

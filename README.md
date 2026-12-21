@@ -1,6 +1,6 @@
-# Bookestra
+# MyBookestra
 
-Komuniti penulis, pembaca dan penerbit Malaysia.
+Komuniti dan kedai buku eksklusif untuk penulis, pembaca dan penerbit Malaysia (oleh Bookestra).
 
 - **Bahagian depan:** Vite + React (folder `src/`)
 - **Database, log masuk, storan:** Supabase (projek "Bookestra", Singapura)
@@ -12,7 +12,7 @@ Komuniti penulis, pembaca dan penerbit Malaysia.
 3. Buka alamat yang dipaparkan (biasanya http://localhost:5173).
 
 ## Struktur
-- `src/pages/` — setiap halaman (Suapan, Post, Profil, Notifikasi, Teroka, Daftar/Log masuk…)
+- `src/pages/` — setiap halaman (Suapan, Post, Profil, Notifikasi, Teroka, Kedai, Buku, Mohon jual, Admin, Daftar/Log masuk…)
 - `src/components/` — komponen dikongsi (kad post, ikon, navigasi)
 - `src/lib/` — sambungan Supabase, log masuk, fungsi bantu
 - `src/styles.css` — semua gaya dan warna jenama

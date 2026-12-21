@@ -32,7 +32,7 @@ export default function Feed() {
   return (
     <>
       <header className="topbar">
-        <Link to="/" className="jenama"><span className="logo"><Icon name="quill" size={18} stroke="#fff" width={2.2} /></span><h1>Bookestra</h1></Link>
+        <Link to="/" className="jenama"><span className="logo"><Icon name="quill" size={18} stroke="#fff" width={2.2} /></span><h1>MyBookestra</h1></Link>
         <div className="topbar-kanan">
           <Link to="/teroka" className="ikon-btn" aria-label="Cari"><Icon name="search" /></Link>
           <Link to="/mesej" className="ikon-btn" aria-label="Mesej"><Icon name="msg" /></Link>
@@ -53,8 +53,8 @@ export default function Feed() {
         </div>
       ) : (
         <div className="kad sambutan">
-          <h2>Selamat datang ke Bookestra</h2>
-          <p className="kelabu">Ikuti penulis kegemaran, kongsi petikan karya dan baca ulasan jujur.</p>
+          <h2>Selamat datang ke MyBookestra</h2>
+          <p className="kelabu">Ikuti penulis kegemaran, kongsi petikan karya, baca ulasan jujur dan dapatkan buku terus dari penulis &amp; penerbit.</p>
           <div className="baris"><Link to="/daftar" className="btn btn-utama">Daftar percuma</Link><Link to="/log-masuk" className="btn btn-garis">Log masuk</Link></div>
         </div>
       )}

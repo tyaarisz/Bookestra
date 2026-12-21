@@ -1,6 +1,6 @@
 import { supabase, AUTHOR_FIELDS } from './supabase'
 
-export const POST_SELECT = `*, author:profiles!posts_author_id_fkey(${AUTHOR_FIELDS})`
+export const POST_SELECT = `*, author:profiles!posts_author_id_fkey(${AUTHOR_FIELDS}), listing:listings!posts_listing_id_fkey(id, tajuk, penulis, harga, kulit_url, pra_tempah)`
 
 // Lampirkan post asal kepada setiap perkongsian semula (pertanyaan berasingan, lebih selamat)
 export async function lampirAsal(posts) {

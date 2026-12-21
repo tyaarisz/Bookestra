@@ -13,6 +13,8 @@ const GAYA = {
   ikut: ['user', '#1D4ED8', 'mula mengikuti anda'],
   kongsi: ['repost', '#7C3AED', 'berkongsi semula post anda'],
   sebut: ['comment', '#A1490B', 'menyebut anda'],
+  penjual_lulus: ['store', '#0F766E', 'meluluskan permohonan penjual anda. Kedai anda kini dibuka!'],
+  penjual_tolak: ['store', '#BE123C', 'telah menyemak permohonan penjual anda'],
 }
 
 function kumpulan(t) {
@@ -65,7 +67,7 @@ export default function Notifikasi() {
       <div className="notif-senarai">
         {senarai?.map((n) => {
           const [ikon, warna, ayat] = GAYA[n.jenis]
-          const ke = n.jenis === 'ikut' ? `/u/${n.actor.username}` : n.post ? `/post/${n.post.id}` : '#'
+          const ke = n.jenis === 'ikut' ? `/u/${n.actor.username}` : n.jenis.startsWith('penjual') ? '/jual/mohon' : n.post ? `/post/${n.post.id}` : '#'
           const k = kumpulan(n.created_at)
           const tajuk = k !== label ? (label = k) : null
           const petik = n.comment?.isi ?? n.post?.isi ?? n.post?.petikan
@@ -78,7 +80,7 @@ export default function Notifikasi() {
                   <span className="notif-ikon" style={{ background: warna }}><Icon name={ikon} size={12} stroke="#fff" fill={ikon === 'heart' ? '#fff' : 'none'} width={2.2} /></span>
                 </span>
                 <span className="notif-badan">
-                  <span><b>{n.actor.nama}</b> {ayat}</span>
+                  <span><b>{n.jenis.startsWith('penjual') ? 'Pasukan MyBookestra' : n.actor.nama}</b> {ayat}</span>
                   {petik && n.jenis !== 'ikut' && <span className="notif-petik">{petik.slice(0, 120)}</span>}
                   <span className="kecil kelabu">{masaLalu(n.created_at)}</span>
                 </span>

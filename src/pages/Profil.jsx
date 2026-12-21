@@ -4,6 +4,7 @@ import { supabase } from '../lib/supabase'
 import { useAuth } from '../lib/auth'
 import { ambilSuapan, POST_SELECT, lengkapkanStatus } from '../lib/posts'
 import { ringkasNombor } from '../lib/utils'
+import { statusPenjual } from '../lib/kedai'
 import PostCard from '../components/PostCard'
 import Icon from '../components/Icon'
 import { Avatar, Lencana, Disahkan, Memuat, Kosong} from '../components/ui'
@@ -20,11 +21,17 @@ export default function Profil() {
   const [posts, setPosts] = useState([])
   const [memuat, setMemuat] = useState(true)
   const sayaSendiri = user && p && user.id === p.id
+  const [kedai, setKedai] = useState(null)
 
   useEffect(() => {
     setP(undefined); setTab('post')
     supabase.from('profiles').select('*').eq('username', username).maybeSingle().then(({ data }) => setP(data ?? null))
   }, [username, saya?.updated_at])
+
+  useEffect(() => {
+    if (!p) return
+    statusPenjual(p.id).then((s) => setKedai(s))
+  }, [p?.id])
 
   useEffect(() => {
     if (!p || !user || user.id === p.id) return
@@ -93,6 +100,19 @@ export default function Profil() {
         </div>
         <div className="baris kecil-jarak"><Lencana peranan={p.peranan} />{p.genre?.length > 0 && <span className="cip-kecil">{p.genre.join(' · ')}</span>}</div>
         {p.bio && <p className="bio">{p.bio}</p>}
+        {kedai?.penjual?.aktif && (
+          <Link to={`/kedai/${p.username}`} className="kad-listing pautan-kedai">
+            <span className="ikon-bulat"><Icon name="store" size={20} stroke="#0F766E" /></span>
+            <span className="flex1"><b>{kedai.penjual.nama_kedai}</b><br /><span className="lencana-penjual"><Icon name="shield" size={12} stroke="#0F766E" width={2.2} />Penjual disahkan</span></span>
+            <Icon name="chev" size={18} stroke="#5B6270" />
+          </Link>
+        )}
+        <div className="pautan-profil">
+        {sayaSendiri && kedai && !kedai.penjual && p.peranan !== 'pembaca' && (
+          <Link to="/jual/mohon" className="pautan kecil"><Icon name="store" size={16} />{kedai.permohonan?.status === 'menunggu' ? 'Permohonan penjual sedang disemak' : 'Mohon jadi penjual di Kedai'}</Link>
+        )}
+        {sayaSendiri && saya?.is_admin && <Link to="/admin" className="pautan kecil"><Icon name="settings" size={16} />Panel admin</Link>}
+        </div>
         <div className="statistik-profil">
           <span><b>{ringkasNombor(p.bil_post)}</b> Post</span>
           <span><b>{ringkasNombor(p.bil_pengikut)}</b> Pengikut</span>

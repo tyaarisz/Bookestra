@@ -10,8 +10,8 @@ function Bingkai({ tajuk, sub, children }) {
     <div className="auth">
       <div className="auth-jenama">
         <span className="logo-besar"><Icon name="quill" size={30} stroke="#fff" width={2.2} /></span>
-        <div className="jenama-teks">Bookestra</div>
-        <p className="kelabu">Ruang untuk penulis, pembaca dan penerbit.</p>
+        <div className="jenama-teks">MyBookestra</div>
+        <p className="kelabu">Komuniti &amp; kedai buku untuk penulis, pembaca dan penerbit.</p>
       </div>
       <div className="kad auth-kad">
         <h1>{tajuk}</h1>

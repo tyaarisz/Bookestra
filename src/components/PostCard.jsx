@@ -6,6 +6,8 @@ import { masaLalu, ringkasNombor } from '../lib/utils'
 import { useAuth } from '../lib/auth'
 import { supabase } from '../lib/supabase'
 import { togolSuka, togolSimpan, togolKongsi } from '../lib/posts'
+import { rm } from '../lib/kedai'
+import Kulit from './Kulit'
 
 const LABEL_JENIS = { petikan: 'Petikan karya', ulasan: 'Ulasan', pengumuman: 'Pengumuman' }
 
@@ -112,6 +114,13 @@ export default function PostCard({ post, penuh = false, onPadam }) {
           </div>
         )}
       </Isi>
+      {asal.listing && (
+        <Link to={`/kedai/buku/${asal.listing.id}`} className="kad-listing">
+          <Kulit buku={asal.listing} lebar={64} />
+          <span className="flex1"><b>{asal.listing.tajuk}</b><br /><span className="kecil kelabu">{asal.listing.penulis}</span><br /><span className="harga">{rm(asal.listing.harga)}</span></span>
+          <span className="btn btn-utama btn-kecil">{asal.listing.pra_tempah ? 'Pra-tempah' : 'Lihat di Kedai'}</span>
+        </Link>
+      )}
 
       {penuh && (
         <div className="statistik kecil kelabu">
