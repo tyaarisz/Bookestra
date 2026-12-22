@@ -11,10 +11,116 @@ import { Loceng, Memuat, Kosong } from '../components/ui'
 
 const TAPIS = [['semua', 'Semua'], ['dibaca', 'Sedang dibaca'], ['disimpan', 'Disimpan'], ['selesai', 'Selesai']]
 
+const GENRE_CIP = ['Semua', 'Cinta', 'Kekeluargaan', 'Seram', 'Thriller', 'Fantasi', 'Sejarah', 'Cerpen', 'Puisi', 'Fiksyen', 'Bukan fiksyen']
+
+function KulitKecil({ s }) {
+  return (
+    <Link to={`/cerita/${s.id}`} className="kulit-mendatar">
+      <Kulit buku={{ id: s.id, tajuk: s.tajuk, penulis: s.author?.nama ?? '', kulit_url: s.kulit_url }} lebar={108} />
+      <span className="kulit-mendatar-tajuk">{s.tajuk}</span>
+      <span className="kecil kelabu kulit-mendatar-meta"><Icon name="eye" size={13} />{ringkasNombor(s.bil_bacaan)} · {s.bil_bab} bab</span>
+    </Link>
+  )
+}
+
+function Baris({ tajuk, senarai }) {
+  if (!senarai?.length) return null
+  return (
+    <section className="kad seksyen baris-teroka">
+      <h2 className="seksyen-tajuk">{tajuk}</h2>
+      <div className="rak-mendatar">{senarai.map((s) => <KulitKecil key={s.id} s={s} />)}</div>
+    </section>
+  )
+}
+
+function Teroka() {
+  const { user } = useAuth()
+  const [cari, setCari] = useState('')
+  const [genre, setGenre] = useState('Semua')
+  const [baris, setBaris] = useState(null)
+  const [hasil, setHasil] = useState(null)
+  const [sambung, setSambung] = useState(null)
+
+  useEffect(() => {
+    (async () => {
+      const asas = () => supabase.from('stories').select(STORY_SELECT).neq('status', 'draf').gt('bil_bab', 0).limit(15)
+      const [pop, baru, tamat] = await Promise.all([
+        asas().order('bil_bacaan', { ascending: false }),
+        asas().order('updated_at', { ascending: false }),
+        asas().eq('status', 'tamat').order('bil_undi', { ascending: false }),
+      ])
+      setBaris({ pop: pop.data ?? [], baru: baru.data ?? [], tamat: tamat.data ?? [] })
+      if (user) {
+        const { data } = await supabase.from('library').select(`*, cerita:stories(${STORY_SELECT})`).eq('user_id', user.id)
+          .not('bab_terakhir', 'is', null).eq('selesai', false).order('updated_at', { ascending: false }).limit(1).maybeSingle()
+        setSambung(data?.cerita ? data : null)
+      }
+    })()
+  }, [user?.id])
+
+  // carian atau tapisan genre menggantikan baris-baris
+  useEffect(() => {
+    const t = cari.trim().replace(/[%,()]/g, '')
+    if (t.length < 2 && genre === 'Semua') { setHasil(null); return }
+    const id = setTimeout(async () => {
+      setHasil(undefined)
+      let q = supabase.from('stories').select(STORY_SELECT).neq('status', 'draf').gt('bil_bab', 0).order('bil_bacaan', { ascending: false }).limit(40)
+      if (genre !== 'Semua') q = q.eq('genre', genre)
+      if (t.length >= 2) {
+        const tag = t.toLowerCase().replace(/[^a-z0-9_-]/g, '')
+        q = q.or(`tajuk.ilike.%${t}%,sinopsis.ilike.%${t}%${tag ? `,tags.cs.{${tag}}` : ''}`)
+      }
+      const { data } = await q
+      setHasil(data ?? [])
+    }, t ? 300 : 0)
+    return () => clearTimeout(id)
+  }, [cari, genre])
+
+  const kosong = baris && !baris.pop.length
+  return (
+    <>
+      <div className="kad teroka-atas">
+        <div className="input-cari"><Icon name="search" size={20} /><label className="sr" htmlFor="cari-karya">Cari karya</label>
+          <input id="cari-karya" type="search" value={cari} onChange={(e) => setCari(e.target.value)} placeholder="Cari tajuk, tema atau #tag" autoComplete="off" />
+          {cari && <button className="ikon-btn kecil-btn" aria-label="Kosongkan carian" onClick={() => setCari('')}><Icon name="x" size={16} /></button>}
+        </div>
+        <div className="cip-baris kecil-pad" role="tablist" aria-label="Genre">
+          {GENRE_CIP.map((g) => <button key={g} role="tab" aria-selected={genre === g} className={'cip' + (genre === g ? ' aktif' : '')} onClick={() => setGenre(g)}>{g}</button>)}
+        </div>
+      </div>
+
+      {hasil !== null ? (
+        <section className="kad seksyen">
+          <h2 className="seksyen-tajuk">{cari.trim().length >= 2 ? `Hasil untuk “${cari.trim()}”` : genre}{genre !== 'Semua' && cari.trim().length >= 2 ? ` · ${genre}` : ''}</h2>
+          {hasil === undefined ? <Memuat /> : hasil.length === 0
+            ? <p className="kecil kelabu">Tiada karya ditemui. Cuba perkataan lain.</p>
+            : hasil.map((s) => <KadCerita key={s.id} s={s} meta={`${s.author?.nama} · ${s.genre}`} kanan={<StatusCerita status={s.status} />} />)}
+        </section>
+      ) : baris === null ? <Memuat /> : (
+        <>
+          {sambung && (
+            <Link to={`/cerita/${sambung.story_id}/bab/${Math.min(sambung.bab_terakhir + 1, sambung.cerita.bil_bab) || 1}`} className="kad sambung-ringkas">
+              <Kulit buku={{ id: sambung.cerita.id, tajuk: sambung.cerita.tajuk, penulis: '', kulit_url: sambung.cerita.kulit_url }} lebar={44} />
+              <span className="flex1"><span className="label-hijau blok">SAMBUNG MEMBACA</span><b>{sambung.cerita.tajuk}</b><span className="kecil kelabu"> · Bab {Math.min(sambung.bab_terakhir + 1, sambung.cerita.bil_bab)}</span></span>
+              <Icon name="chev" size={18} stroke="#0F766E" />
+            </Link>
+          )}
+          {kosong
+            ? <Kosong ikon="bookopen" tajuk="Belum ada karya diterbitkan" teks="Jadilah penulis pertama di MyBookestra."><Link to="/karya?tab=tulis" className="btn btn-utama">Mula menulis</Link></Kosong>
+            : <>
+              <Baris tajuk="Popular" senarai={baris.pop} />
+              <Baris tajuk="Baru dikemas kini" senarai={baris.baru} />
+              <Baris tajuk="Tamat — baca sekaligus" senarai={baris.tamat} />
+            </>}
+        </>
+      )}
+    </>
+  )
+}
+
 function Rak() {
   const { user } = useAuth()
   const [rak, setRak] = useState(null)
-  const [terkini, setTerkini] = useState(null)
   const [tapis, setTapis] = useState('semua')
 
   useEffect(() => {
@@ -23,10 +129,6 @@ function Rak() {
         const { data } = await supabase.from('library').select(`*, cerita:stories(${STORY_SELECT})`).eq('user_id', user.id).order('updated_at', { ascending: false }).limit(100)
         setRak((data ?? []).filter((r) => r.cerita))
       } else setRak([])
-      let q = supabase.from('stories').select(STORY_SELECT).neq('status', 'draf').gt('bil_bab', 0).order('updated_at', { ascending: false }).limit(12)
-      if (user) q = q.neq('author_id', user.id)
-      const { data: t } = await q
-      setTerkini(t ?? [])
     })()
   }, [user?.id])
 
@@ -73,14 +175,7 @@ function Rak() {
           <div className="kecil"><b className="hitam" style={{ fontSize: 14 }}>Ebook saya — akan datang</b><br /><span className="kelabu">Ebook yang dibeli akan dibaca terus di sini, dilindungi dan tidak boleh dimuat turun.</span></div>
         </section>
       )}
-      {tapis === 'semua' && (
-        <section className="kad seksyen">
-          <h2 className="seksyen-tajuk">{rak.length ? 'Cerita terkini' : 'Mula membaca'}</h2>
-          {terkini === null ? <Memuat /> : terkini.length === 0
-            ? <p className="kecil kelabu">Belum ada cerita diterbitkan. Jadilah penulis pertama!</p>
-            : terkini.map((s) => <KadCerita key={s.id} s={s} meta={`${s.author?.nama} · ${s.genre}`} kanan={<StatusCerita status={s.status} />} />)}
-        </section>
-      )}
+      {rak.length === 0 && <Kosong ikon="bookopen" tajuk="Rak anda masih kosong" teks="Karya yang anda baca atau simpan akan muncul di sini."><Link to="/karya" className="btn btn-utama">Teroka karya</Link></Kosong>}
     </>
   )
 }
@@ -122,18 +217,18 @@ function Tulis() {
 
 export default function Karya() {
   const [qs, setQs] = useSearchParams()
-  const tab = qs.get('tab') === 'tulis' ? 'tulis' : 'rak'
+  const tab = ['rak', 'tulis'].includes(qs.get('tab')) ? qs.get('tab') : 'teroka'
   return (
     <>
       <header className="topbar"><h1 className="topbar-tajuk besar">Karya</h1><div className="topbar-kanan"><Loceng /></div></header>
-      <div className="tab-baris" role="tablist">
-        {[['rak', 'Rak', 'bookopen'], ['tulis', 'Tulis', 'edit']].map(([v, t, i]) => (
-          <button key={v} role="tab" aria-selected={tab === v} className={tab === v ? 'aktif' : ''} onClick={() => setQs(v === 'rak' ? {} : { tab: v }, { replace: true })}>
-            <Icon name={i} size={18} />{t}
+      <div className="suis-karya" role="tablist" aria-label="Bahagian Karya">
+        {[['teroka', 'Teroka', 'compass'], ['rak', 'Rak', 'bookopen'], ['tulis', 'Tulis', 'edit']].map(([v, t, i]) => (
+          <button key={v} role="tab" aria-selected={tab === v} className={tab === v ? 'aktif' : ''} onClick={() => setQs(v === 'teroka' ? {} : { tab: v }, { replace: true })}>
+            <Icon name={i} size={17} />{t}
           </button>
         ))}
       </div>
-      {tab === 'rak' ? <Rak /> : <Tulis />}
+      {tab === 'teroka' ? <Teroka /> : tab === 'rak' ? <Rak /> : <Tulis />}
     </>
   )
 }
