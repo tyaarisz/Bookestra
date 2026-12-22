@@ -9,7 +9,7 @@ function Bingkai({ tajuk, sub, children }) {
   return (
     <div className="auth">
       <div className="auth-jenama">
-        <span className="logo-besar"><Icon name="quill" size={30} stroke="#fff" width={2.2} /></span>
+        <img src="/logo-192.png" alt="Logo Bookestra" className="logo-besar-img" width="84" height="84" />
         <div className="jenama-teks">MyBookestra</div>
         <p className="kelabu">Komuniti &amp; kedai buku untuk penulis, pembaca dan penerbit.</p>
       </div>
@@ -92,7 +92,7 @@ export function Daftar() {
       <form onSubmit={hantar} className="borang">
         <fieldset className="pilih-peranan">
           <legend>Saya seorang…</legend>
-          {[['pembaca', 'Pembaca', 'Membaca & mengulas'], ['penulis', 'Penulis', 'Berkongsi karya']].map(([v, t, s]) => (
+          {[['pembaca', 'Pembaca', 'Membaca & mengulas'], ['penulis', 'Penulis', 'Berkongsi karya'], ['penerbit', 'Penerbit', 'Syarikat penerbitan']].map(([v, t, s]) => (
             <label key={v} className={'pilihan' + (b.peranan === v ? ' dipilih' : '')}>
               <input type="radio" name="peranan" value={v} checked={b.peranan === v} onChange={set('peranan')} />
               <b>{t}</b><span className="kecil kelabu">{s}</span>

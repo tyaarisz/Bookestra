@@ -106,7 +106,7 @@ export default function Tulis() {
         )}
         <input ref={failRef} type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden onChange={tambahGambar} />
         <button type="button" className="btn-lembut" onClick={() => failRef.current.click()} disabled={gambar.length >= 4}>
-          <Icon name="image" size={18} stroke="#0F766E" />Tambah gambar ({gambar.length}/4)
+          <Icon name="image" size={18} stroke="#556B2F" />Tambah gambar ({gambar.length}/4)
         </button>
         {ralat && <p className="ralat" role="alert">{ralat}</p>}
       </div>

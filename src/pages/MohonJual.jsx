@@ -60,12 +60,12 @@ export default function MohonJual() {
     <form onSubmit={hantar}>
       <TopBar tajuk="Jadi penjual" kembali />
       <div className="kad seksyen">
-        <div className="baris"><span className="ikon-bulat besar"><Icon name="store" size={26} stroke="#0F766E" /></span>
+        <div className="baris"><span className="ikon-bulat besar"><Icon name="store" size={26} stroke="#556B2F" /></span>
           <div><b style={{ fontSize: 17 }}>Jual di Kedai MyBookestra</b><div className="kecil kelabu">Terbuka kepada penulis &amp; penerbit yang diluluskan.</div></div></div>
         <ul className="senarai-syarat kecil">
-          <li><Icon name="check" size={16} stroke="#0F766E" width={2.6} />Buku sendiri atau terbitan sendiri (bukan jualan semula)</li>
-          <li><Icon name="check" size={16} stroke="#0F766E" width={2.6} />Profil lengkap dengan nama dan gambar</li>
-          <li><Icon name="check" size={16} stroke="#0F766E" width={2.6} />Sanggup menguruskan bayaran &amp; penghantaran dengan pembeli</li>
+          <li><Icon name="check" size={16} stroke="#556B2F" width={2.6} />Buku sendiri atau terbitan sendiri (bukan jualan semula)</li>
+          <li><Icon name="check" size={16} stroke="#556B2F" width={2.6} />Profil lengkap dengan nama dan gambar</li>
+          <li><Icon name="check" size={16} stroke="#556B2F" width={2.6} />Sanggup menguruskan bayaran &amp; penghantaran dengan pembeli</li>
         </ul>
       </div>
       <div className="kad seksyen borang">

@@ -88,7 +88,7 @@ export default function Cerita() {
                 ? <span className="status-cerita status-draf">Draf</span>
                 : <span className={'kecil ' + (babBaharu?.id === c.id && Date.now() - new Date(c.terbit_at) < 7 * 864e5 ? 'tebal hijau' : 'kelabu')}>
                   {babBaharu?.id === c.id && Date.now() - new Date(c.terbit_at) < 7 * 864e5 ? 'Baharu' : new Date(c.terbit_at).toLocaleDateString('ms-MY', { day: 'numeric', month: 'short' })}</span>}
-              {rak?.bab_terakhir >= c.no && c.status === 'terbit' && <Icon name="check" size={16} stroke="#0F766E" width={2.6} />}
+              {rak?.bab_terakhir >= c.no && c.status === 'terbit' && <Icon name="check" size={16} stroke="#556B2F" width={2.6} />}
               <Icon name="chev" size={16} stroke="#5B6270" />
             </Link>
           ))}

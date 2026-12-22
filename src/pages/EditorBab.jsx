@@ -128,7 +128,7 @@ export default function EditorBab() {
       <header className="topbar">
         <button className="ikon-btn" aria-label="Kembali ke butiran karya" onClick={() => pergi(`/tulis/cerita/${id}`)}><Icon name="back" size={24} width={2.2} /></button>
         <div className="flex1"><div className="editor-tajuk-cerita">{s.tajuk}</div>
-          <div className={'kecil ' + (status === 'ralat' ? 'ralat' : 'hijau')} role="status">{status === 'tersimpan' && <Icon name="check" size={12} stroke="#0F766E" width={2.6} />} {label}</div></div>
+          <div className={'kecil ' + (status === 'ralat' ? 'ralat' : 'hijau')} role="status">{status === 'tersimpan' && <Icon name="check" size={12} stroke="#556B2F" width={2.6} />} {label}</div></div>
         {c.status === 'terbit' && <Link to={`/cerita/${id}/bab/${c.no}`} className="btn btn-garis btn-kecil">Lihat</Link>}
         <button className="btn btn-utama btn-kecil" onClick={terbit}>{c.status === 'terbit' ? 'Kemas kini' : 'Terbitkan'}</button>
       </header>

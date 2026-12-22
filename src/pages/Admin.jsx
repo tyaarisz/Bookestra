@@ -3,9 +3,9 @@ import { Link, Navigate } from 'react-router-dom'
 import { supabase, AUTHOR_FIELDS } from '../lib/supabase'
 import { useAuth } from '../lib/auth'
 import { masaLalu } from '../lib/utils'
-import { Avatar, Lencana, TopBar, Memuat, Kosong } from '../components/ui'
+import { Avatar, Lencana, Disahkan, TopBar, Memuat, Kosong } from '../components/ui'
 
-const TAB = [['menunggu', 'Menunggu'], ['penjual', 'Penjual'], ['buku', 'Buku'], ['laporan', 'Laporan']]
+const TAB = [['menunggu', 'Penjual baru'], ['pengesahan', 'Pengesahan ✓'], ['penjual', 'Penjual'], ['buku', 'Buku'], ['laporan', 'Laporan']]
 
 export default function Admin() {
   const { profil } = useAuth()
@@ -17,6 +17,10 @@ export default function Admin() {
     if (tab === 'menunggu') {
       const { data } = await supabase.from('seller_applications').select(`*, profil:profiles!seller_applications_user_id_fkey(${AUTHOR_FIELDS}, created_at)`).eq('status', 'menunggu').order('created_at')
       setData(data ?? [])
+    } else if (tab === 'pengesahan') {
+      const { data: m } = await supabase.from('verification_requests').select(`*, profil:profiles!verification_requests_user_id_fkey(${AUTHOR_FIELDS}, created_at, pengikut:bil_pengikut)`).eq('status', 'menunggu').order('created_at')
+      const { data: d } = await supabase.from('profiles').select(AUTHOR_FIELDS).eq('disahkan', true).order('nama')
+      setData([...(m ?? []).map((x) => ({ ...x, _m: true })), ...(d ?? []).map((p) => ({ id: 'd' + p.id, profil: p, _d: true }))])
     } else if (tab === 'penjual') {
       const { data } = await supabase.from('sellers').select(`*, profil:profiles!sellers_user_id_fkey(${AUTHOR_FIELDS})`).order('created_at', { ascending: false })
       setData(data ?? [])
@@ -46,6 +50,25 @@ export default function Admin() {
     if (error) return alert(error.message)
     muat()
   }
+  async function sahkan(v) {
+    if (!confirm(`Beri tanda ✓ kepada ${v.profil?.nama}?`)) return
+    const { error } = await supabase.rpc('luluskan_pengesahan', { p_id: v.id })
+    if (error) return alert(error.message)
+    muat()
+  }
+  async function tolakSah(v) {
+    const catatan = prompt(`Sebab menolak pengesahan ${v.profil?.nama}? (akan dilihat oleh pemohon)`)
+    if (catatan === null) return
+    const { error } = await supabase.rpc('tolak_pengesahan', { p_id: v.id, p_catatan: catatan.trim() || null })
+    if (error) return alert(error.message)
+    muat()
+  }
+  async function tarikSah(p) {
+    if (!confirm(`Tarik balik tanda ✓ daripada ${p.nama}?`)) return
+    const { error } = await supabase.rpc('set_disahkan', { p_user: p.id, p_nilai: false })
+    if (error) return alert(error.message)
+    muat()
+  }
   async function togolAktif(s) {
     if (!confirm(s.aktif ? `Gantung ${s.nama_kedai}? Semua bukunya akan disorok dari kedai.` : `Aktifkan semula ${s.nama_kedai}?`)) return
     const { error } = await supabase.rpc('set_penjual_aktif', { p_user: s.user_id, p_aktif: !s.aktif })
@@ -70,7 +93,7 @@ export default function Admin() {
         {TAB.map(([v, t]) => <button key={v} role="tab" aria-selected={tab === v} className={tab === v ? 'aktif' : ''} onClick={() => setTab(v)}>{t}</button>)}
       </div>
       {data === null && <Memuat />}
-      {data?.length === 0 && <Kosong ikon="check" tajuk="Tiada apa-apa di sini" teks={{ menunggu: 'Tiada permohonan penjual yang menunggu.', penjual: 'Belum ada penjual.', buku: 'Belum ada buku di Kedai.', laporan: 'Tiada laporan baharu.' }[tab]} />}
+      {data?.length === 0 && <Kosong ikon="check" tajuk="Tiada apa-apa di sini" teks={{ menunggu: 'Tiada permohonan penjual yang menunggu.', pengesahan: 'Tiada permohonan pengesahan.', penjual: 'Belum ada penjual.', buku: 'Belum ada buku di Kedai.', laporan: 'Tiada laporan baharu.' }[tab]} />}
 
       {tab === 'menunggu' && data?.map((a) => (
         <div key={a.id} className="kad seksyen admin-kad">
@@ -86,6 +109,29 @@ export default function Admin() {
             <button className="btn btn-utama btn-kecil flex1" onClick={() => lulus(a)}>Luluskan</button></div>
         </div>
       ))}
+
+      {tab === 'pengesahan' && data?.filter((v) => v._m).map((v) => (
+        <div key={v.id} className="kad seksyen admin-kad">
+          <div className="baris"><Avatar profil={v.profil} size={44} /><div className="flex1"><div className="nama-baris"><b>{v.profil?.nama}</b><Lencana peranan={v.profil?.peranan} /></div>
+            <div className="kecil kelabu">@{v.profil?.username} · {v.profil?.pengikut ?? 0} pengikut · dihantar {masaLalu(v.created_at)}</div></div></div>
+          <p className="kotak-catatan">{v.sebab}</p>
+          {v.pautan && <a href={v.pautan} target="_blank" rel="noopener noreferrer nofollow" className="kecil">{v.pautan}</a>}
+          <div className="baris"><button className="btn btn-garis btn-kecil bahaya flex1" onClick={() => tolakSah(v)}>Tolak</button>
+            <Link to={`/u/${v.profil?.username}`} className="btn btn-garis btn-kecil flex1">Lihat profil</Link>
+            <button className="btn btn-utama btn-kecil flex1" onClick={() => sahkan(v)}>Beri ✓</button></div>
+        </div>
+      ))}
+      {tab === 'pengesahan' && data?.some((v) => v._d) && (
+        <div className="kad seksyen">
+          <h2 className="seksyen-tajuk">Akaun disahkan</h2>
+          {data.filter((v) => v._d).map(({ profil: p }) => (
+            <div key={p.id} className="baris baris-bab">
+              <Avatar profil={p} size={36} /><Link to={`/u/${p.username}`} className="flex1 hitam"><b>{p.nama}</b> <Disahkan /><span className="kecil kelabu blok">@{p.username}</span></Link>
+              {p.username !== 'bookestra' && <button className="btn btn-garis btn-kecil bahaya" onClick={() => tarikSah(p)}>Tarik balik</button>}
+            </div>
+          ))}
+        </div>
+      )}
 
       {tab === 'penjual' && data?.map((s) => (
         <div key={s.user_id} className="kad seksyen admin-kad">

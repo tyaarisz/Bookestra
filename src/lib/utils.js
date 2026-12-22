@@ -24,7 +24,7 @@ export function inisial(nama = '') {
   return ((p[0]?.[0] ?? '') + (p.length > 1 ? p[p.length - 1][0] : '')).toUpperCase() || '?'
 }
 
-const WARNA = ['#0F766E', '#1D4ED8', '#A1490B', '#7C3AED', '#BE185D', '#4338CA', '#0E7490', '#9A3412']
+const WARNA = ['#556B2F', '#1D4ED8', '#A1490B', '#7C3AED', '#BE185D', '#4338CA', '#0E7490', '#9A3412']
 export function warnaDari(id = '') {
   let h = 2166136261
   for (const c of id ?? '') { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0 }

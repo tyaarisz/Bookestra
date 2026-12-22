@@ -14,7 +14,7 @@ export default function KadBuku({ buku, tunjukKedai = true }) {
       </div>
       <div className="kad-buku-tajuk">{buku.tajuk}</div>
       <div className="kecil kelabu">{buku.penulis}</div>
-      {tunjukKedai && buku.kedai && <div className="kad-buku-kedai"><Icon name="shield" size={12} stroke="#0F766E" width={2.2} />{buku.kedai.nama_kedai}</div>}
+      {tunjukKedai && buku.kedai && <div className="kad-buku-kedai"><Icon name="shield" size={12} stroke="#556B2F" width={2.2} />{buku.kedai.nama_kedai}</div>}
       <div className="harga">{rm(buku.harga)}</div>
     </Link>
   )

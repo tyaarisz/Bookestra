@@ -8,17 +8,21 @@ import { Avatar, Memuat, Kosong } from '../components/ui'
 
 const GAYA = {
   suka: ['heart', '#BE123C', 'menyukai post anda'],
-  komen: ['comment', '#0F766E', 'mengulas post anda'],
-  balas: ['comment', '#0F766E', 'membalas komen anda'],
+  komen: ['comment', '#556B2F', 'mengulas post anda'],
+  balas: ['comment', '#556B2F', 'membalas komen anda'],
   ikut: ['user', '#1D4ED8', 'mula mengikuti anda'],
   kongsi: ['repost', '#7C3AED', 'berkongsi semula post anda'],
   sebut: ['comment', '#A1490B', 'menyebut anda'],
-  bab_baru: ['bookopen', '#0F766E', 'menerbitkan bab baharu'],
-  komen_bab: ['comment', '#0F766E', 'mengulas bab dalam karya anda'],
+  bab_baru: ['bookopen', '#556B2F', 'menerbitkan bab baharu'],
+  komen_bab: ['comment', '#556B2F', 'mengulas bab dalam karya anda'],
   undi_bab: ['star', '#B45309', 'mengundi bab anda'],
-  penjual_lulus: ['store', '#0F766E', 'meluluskan permohonan penjual anda. Kedai anda kini dibuka!'],
+  penjual_lulus: ['store', '#556B2F', 'meluluskan permohonan penjual anda. Kedai anda kini dibuka!'],
   penjual_tolak: ['store', '#BE123C', 'telah menyemak permohonan penjual anda'],
+  disahkan: ['check', '#556B2F', 'mengesahkan akaun anda. Tanda ✓ kini dipaparkan di sebelah nama anda!'],
+  pengesahan_tolak: ['check', '#BE123C', 'telah menyemak permohonan pengesahan anda'],
+  ebook_terjual: ['bookopen', '#556B2F', 'membeli ebook anda. Ebook telah masuk ke Rak pembeli secara automatik.'],
 }
+const PASUKAN = ['penjual_lulus', 'penjual_tolak', 'disahkan', 'pengesahan_tolak']
 
 function kumpulan(t) {
   const j = (Date.now() - new Date(t)) / 36e5
@@ -26,7 +30,7 @@ function kumpulan(t) {
 }
 
 export default function Notifikasi() {
-  const { user, kiraBelumBaca } = useAuth()
+  const { user, profil, kiraBelumBaca } = useAuth()
   const [senarai, setSenarai] = useState(undefined)
 
   async function muat() {
@@ -69,8 +73,8 @@ export default function Notifikasi() {
       {senarai?.length === 0 && <Kosong ikon="bell" tajuk="Tiada notifikasi lagi" teks="Bila orang menyukai, mengulas atau mengikuti anda, ia akan muncul di sini." />}
       <div className="notif-senarai">
         {senarai?.map((n) => {
-          const [ikon, warna, ayat] = GAYA[n.jenis]
-          const ke = n.jenis === 'ikut' ? `/u/${n.actor.username}` : n.jenis.startsWith('penjual') ? '/jual/mohon' : n.chapter && n.story ? `/cerita/${n.story.id}/bab/${n.chapter.no}` : n.story ? `/cerita/${n.story.id}` : n.post ? `/post/${n.post.id}` : '#'
+          const [ikon, warna, ayat] = GAYA[n.jenis] ?? ['bell', '#556B2F', '']
+          const ke = n.jenis === 'ikut' ? `/u/${n.actor.username}` : n.jenis.startsWith('penjual') ? '/jual/mohon' : n.jenis.includes('sah') ? '/tetapan' : n.jenis === 'ebook_terjual' ? `/kedai/${profil?.username}` : n.chapter && n.story ? `/cerita/${n.story.id}/bab/${n.chapter.no}` : n.story ? `/cerita/${n.story.id}` : n.post ? `/post/${n.post.id}` : '#'
           const k = kumpulan(n.created_at)
           const tajuk = k !== label ? (label = k) : null
           const petik = n.story ? `${n.story.tajuk}${n.chapter ? ` — Bab ${n.chapter.no}${n.chapter.tajuk ? `: ${n.chapter.tajuk}` : ''}` : ''}` : n.comment?.isi ?? n.post?.isi ?? n.post?.petikan
@@ -83,7 +87,7 @@ export default function Notifikasi() {
                   <span className="notif-ikon" style={{ background: warna }}><Icon name={ikon} size={12} stroke="#fff" fill={ikon === 'heart' ? '#fff' : 'none'} width={2.2} /></span>
                 </span>
                 <span className="notif-badan">
-                  <span><b>{n.jenis.startsWith('penjual') ? 'Pasukan MyBookestra' : n.actor.nama}</b> {ayat}</span>
+                  <span><b>{PASUKAN.includes(n.jenis) ? 'Pasukan MyBookestra' : n.actor?.nama}</b> {ayat}</span>
                   {petik && n.jenis !== 'ikut' && <span className="notif-petik">{petik.slice(0, 120)}</span>}
                   <span className="kecil kelabu">{masaLalu(n.created_at)}</span>
                 </span>

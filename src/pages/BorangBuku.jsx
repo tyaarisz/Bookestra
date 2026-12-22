@@ -4,6 +4,7 @@ import { supabase } from '../lib/supabase'
 import { useAuth } from '../lib/auth'
 import { KATEGORI, FORMAT, statusPenjual } from '../lib/kedai'
 import { muatNaikGambar } from '../lib/utils'
+import { prosesPdf, MAKS_MB } from '../lib/ebook'
 import Icon from '../components/Icon'
 import Kulit from '../components/Kulit'
 import { TopBar, Memuat, Kosong } from '../components/ui'
@@ -19,7 +20,9 @@ export default function BorangBuku() {
   const [kongsi, setKongsi] = useState(!id)
   const [sibuk, setSibuk] = useState(false)
   const [ralat, setRalat] = useState('')
-  const kulitRef = useRef(); const gambarRef = useRef()
+  const [pdf, setPdf] = useState(null)
+  const [maju, setMaju] = useState(null)
+  const kulitRef = useRef(); const gambarRef = useRef(); const pdfRef = useRef()
 
   useEffect(() => { statusPenjual(user?.id).then(setSt) }, [user?.id])
   useEffect(() => {
@@ -57,6 +60,8 @@ export default function BorangBuku() {
     e.preventDefault(); setRalat('')
     const harga = Number(String(b.harga).replace(',', '.'))
     if (!(harga >= 0)) return setRalat('Harga tidak sah.')
+    if (b.jenis === 'ebook' && harga > 0 && harga < 1) return setRalat('Harga ebook berbayar minimum RM1.00.')
+    if (b.jenis === 'ebook' && !pdf && !(id && b.ebook_status === 'sedia')) return setRalat('Sila pilih fail PDF ebook anda.')
     setSibuk(true)
     const data = {
       jenis: b.jenis, pilihan_penerbit: profil?.peranan === 'penerbit' ? b.pilihan_penerbit : false,
@@ -69,6 +74,17 @@ export default function BorangBuku() {
       ? await supabase.from('listings').update(data).eq('id', id).select('id').single()
       : await supabase.from('listings').insert({ ...data, seller_id: user.id }).select('id').single()
     if (res.error) { setSibuk(false); return setRalat('Tidak berjaya disimpan: ' + res.error.message) }
+    if (b.jenis === 'ebook' && pdf) {
+      try {
+        setMaju({ i: 0, n: 0 })
+        const n = await prosesPdf(pdf, res.data.id, (i, n) => setMaju({ i, n }))
+        if (!data.halaman) await supabase.from('listings').update({ halaman: n }).eq('id', res.data.id)
+      } catch (err) {
+        setSibuk(false); setMaju(null)
+        if (!id) nav(`/jual/sunting/${res.data.id}`, { replace: true })
+        return setRalat('Maklumat disimpan, tetapi PDF gagal diproses: ' + err.message + ' Cuba pilih PDF sekali lagi.')
+      }
+    }
     if (kongsi && !id) {
       await supabase.from('posts').insert({
         author_id: user.id, jenis: profil?.peranan === 'pembaca' ? 'teks' : 'pengumuman', listing_id: res.data.id,
@@ -87,7 +103,7 @@ export default function BorangBuku() {
 
   return (
     <form onSubmit={simpan}>
-      <TopBar tajuk={id ? 'Sunting buku' : 'Tambah buku'} kembali kanan={<button className="btn btn-utama btn-kecil" disabled={sibuk}>{sibuk ? 'Menyimpan…' : id ? 'Simpan' : 'Terbitkan'}</button>} />
+      <TopBar tajuk={id ? 'Sunting buku' : 'Tambah buku'} kembali kanan={<button className="btn btn-utama btn-kecil" disabled={sibuk}>{maju ? 'Memproses…' : sibuk ? 'Menyimpan…' : id ? 'Simpan' : 'Terbitkan'}</button>} />
       <div className="kad seksyen borang">
         <div className="baris-mula">
           <button type="button" className="slot-kulit" onClick={() => kulitRef.current.click()} aria-label="Muat naik kulit buku">
@@ -112,7 +128,18 @@ export default function BorangBuku() {
             <label key={v} className={'pilihan' + (b.jenis === v ? ' dipilih' : '')}><input type="radio" name="jenis" value={v} checked={b.jenis === v} onChange={set('jenis')} /><b>{t}</b><span className="kecil kelabu">{k}</span></label>
           ))}
         </fieldset>
-        {b.jenis === 'ebook' && <p className="kotak-catatan">Ebook akan dipaparkan dalam katalog sekarang. Pembelian dan bacaan ebook yang dilindungi akan dibuka dalam fasa seterusnya. Fail ebook belum perlu dimuat naik.</p>}
+        {b.jenis === 'ebook' && (
+          <div className="kotak-pdf">
+            <button type="button" className="slot-pdf" onClick={() => pdfRef.current.click()} disabled={sibuk}>
+              <Icon name="upload" size={22} />
+              <span className="flex1"><b>{pdf ? pdf.name : id && b.ebook_status === 'sedia' ? `Ebook sedia · ${b.ebook_halaman} halaman` : 'Pilih fail PDF ebook'}</b><br />
+                <span className="kecil kelabu">{pdf ? `${pdf.size > 1048576 ? (pdf.size / 1048576).toFixed(1) + " MB" : Math.ceil(pdf.size / 1024) + " KB"} · akan diproses semasa disimpan` : id && b.ebook_status === 'sedia' ? 'Tekan untuk ganti dengan PDF baharu' : `PDF sahaja, maksimum ${MAKS_MB} MB`}</span></span>
+            </button>
+            <input ref={pdfRef} type="file" accept="application/pdf,.pdf" hidden onChange={(e) => { const f = e.target.files[0]; e.target.value = ''; if (f) setPdf(f) }} />
+            {maju && <div className="maju" role="progressbar" aria-valuemin={0} aria-valuemax={maju.n || 1} aria-valuenow={maju.i}><div style={{ width: maju.n ? `${(maju.i / maju.n) * 100}%` : '4%' }} /><span className="kecil">{maju.n ? `Memproses halaman ${maju.i} / ${maju.n}… jangan tutup halaman ini` : 'Membuka PDF…'}</span></div>}
+            <p className="kecil kelabu"><Icon name="shield" size={13} stroke="#556B2F" /> PDF anda tidak disimpan. Setiap halaman ditukar menjadi gambar dalam storan tertutup, hanya boleh dibaca oleh pembeli dalam MyBookestra, tanpa muat turun atau salin.</p>
+          </div>
+        )}
         <label>Tajuk buku<input required maxLength={200} value={b.tajuk} onChange={set('tajuk')} placeholder="cth. Hujan Lewat Petang" /></label>
         <label>Penulis<input required maxLength={120} value={b.penulis} onChange={set('penulis')} placeholder={profil?.nama} /></label>
         <div className="dua-lajur">

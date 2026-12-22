@@ -20,6 +20,9 @@ import Cerita from './pages/Cerita'
 import Baca from './pages/Baca'
 import StudioCerita from './pages/StudioCerita'
 import EditorBab from './pages/EditorBab'
+import { lazy, Suspense } from 'react'
+import Bayaran from './pages/Bayaran'
+const BacaEbook = lazy(() => import('./pages/BacaEbook'))
 import { LogMasuk, Daftar, LupaKataLaluan, TukarKataLaluan } from './pages/Auth'
 
 // Halaman yang tidak memaparkan navigasi bawah
@@ -29,7 +32,7 @@ export default function App() {
   const { memuat } = useAuth()
   const { pathname } = useLocation()
   if (memuat) return <div className="app"><Memuat /></div>
-  const nav = !TANPA_NAV.includes(pathname) && !pathname.startsWith('/post/') && !pathname.startsWith('/kedai/buku/') && !pathname.startsWith('/jual/') && !pathname.startsWith('/cerita/') && !pathname.startsWith('/tulis/')
+  const nav = !TANPA_NAV.includes(pathname) && !pathname.startsWith('/post/') && !pathname.startsWith('/kedai/buku/') && !pathname.startsWith('/jual/') && !pathname.startsWith('/cerita/') && !pathname.startsWith('/tulis/') && !pathname.startsWith('/ebook/') && !pathname.startsWith('/bayaran/')
   return (
     <div className={'app' + (nav ? ' ada-nav' : '')}>
       <Routes>
@@ -43,6 +46,8 @@ export default function App() {
         <Route path="/mesej" element={<Mesej />} />
         <Route path="/kedai" element={<Kedai />} />
         <Route path="/kedai/buku/:id" element={<Buku />} />
+        <Route path="/ebook/:id" element={<Suspense fallback={<Memuat />}><BacaEbook /></Suspense>} />
+        <Route path="/bayaran/:id" element={<Bayaran />} />
         <Route path="/kedai/:username" element={<KedaiPenjual />} />
         <Route path="/jual/mohon" element={<MohonJual />} />
         <Route path="/jual/tambah" element={<BorangBuku />} />

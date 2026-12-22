@@ -5,9 +5,9 @@
   --line: #E5E7EB;
   --bg: #F3F4F6;
   --card: #fff;
-  --accent: #0F766E;
-  --accent-dark: #0B5A53;
-  --accent-soft: #E6F4F1;
+  --accent: #556B2F;
+  --accent-dark: #3F5120;
+  --accent-soft: #EFF2E4;
   --danger: #BE123C;
   --radius: 12px;
   --maxw: 600px;
@@ -24,7 +24,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 button:disabled { cursor: not-allowed; opacity: .5; }
 input, textarea { font: inherit; color: var(--ink); }
 img { display: block; max-width: 100%; }
-:focus-visible { outline: 3px solid #5EEAD4; outline-offset: 2px; }
+:focus-visible { outline: 3px solid #A3B86C; outline-offset: 2px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 .app { max-width: var(--maxw); margin: 0 auto; min-height: 100vh; background: var(--bg); padding-bottom: 24px; }
@@ -98,7 +98,7 @@ img { display: block; max-width: 100%; }
 .nama:hover { color: var(--ink); text-decoration: underline; }
 .kecil-nama { font-size: 13px; }
 .lencana { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
-.lencana-penulis { color: #0F766E; background: #E6F4F1; }
+.lencana-penulis { color: #556B2F; background: #EFF2E4; }
 .lencana-pembaca { color: #1D4ED8; background: #E8EEFD; }
 .lencana-penerbit { color: #A1490B; background: #FDF1E4; }
 .disahkan { border-radius: 50%; background: var(--accent); display: inline-flex; align-items: center; justify-content: center; flex: none; }
@@ -123,7 +123,7 @@ img { display: block; max-width: 100%; }
 a.post-isi:hover { color: var(--ink); }
 .teks-post { margin: 0; font-size: 15px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
 .teks-besar { font-size: 16px; }
-.petikan { margin: 0; padding: 14px 16px; background: var(--accent-soft); border-radius: var(--radius); font-size: 15px; line-height: 1.6; font-style: italic; color: #134E48; white-space: pre-wrap; }
+.petikan { margin: 0; padding: 14px 16px; background: var(--accent-soft); border-radius: var(--radius); font-size: 15px; line-height: 1.6; font-style: italic; color: #2F3B12; white-space: pre-wrap; }
 .ulasan-baris { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .bintang { display: inline-flex; gap: 2px; }
 .bintang-btn { border: 0; background: none; padding: 4px; min-width: 40px; min-height: 40px; display: inline-flex; align-items: center; justify-content: center; }
@@ -239,7 +239,7 @@ label.btn { cursor: pointer; }
 .pilihan { position: relative; border: 2px solid var(--line); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 2px; cursor: pointer; font-size: 14px; }
 .pilihan input { position: absolute; opacity: 0; pointer-events: none; }
 .pilihan.dipilih { border-color: var(--accent); background: var(--accent-soft); }
-.pilihan:focus-within { outline: 3px solid #5EEAD4; outline-offset: 2px; }
+.pilihan:focus-within { outline: 3px solid #A3B86C; outline-offset: 2px; }
 
 /* ===== Keadaan ===== */
 .memuat { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 32px; color: var(--muted); font-size: 14px; }
@@ -263,9 +263,9 @@ label.btn { cursor: pointer; }
 .kedai-atas { padding: 14px 16px 6px; display: flex; flex-direction: column; gap: 12px; margin-bottom: 8px; }
 .sepanduk { background: var(--accent); border-radius: 16px; padding: 18px; color: #fff; display: flex; gap: 14px; align-items: center; }
 .sepanduk-teks { flex: 1; display: flex; flex-direction: column; gap: 6px; }
-.sepanduk-label { font-size: 11px; font-weight: 800; letter-spacing: .08em; color: #99F6E4; }
+.sepanduk-label { font-size: 11px; font-weight: 800; letter-spacing: .08em; color: #D9E4B4; }
 .sepanduk-tajuk { font-size: 18px; font-weight: 800; line-height: 1.25; }
-.sepanduk-kecil { font-size: 12px; color: #CCFBF1; line-height: 1.45; }
+.sepanduk-kecil { font-size: 12px; color: #E8EEDA; line-height: 1.45; }
 .sepanduk-ikon { width: 56px; height: 56px; flex: none; border-radius: 16px; background: rgba(255,255,255,.16); display: flex; align-items: center; justify-content: center; }
 .grid-buku { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 @media (min-width: 560px) { .grid-buku { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
@@ -450,10 +450,52 @@ label.btn { cursor: pointer; }
 .kedudukan-kad:hover { color: var(--ink); }
 .nombor-besar { position: absolute; left: 0; bottom: 58px; font-size: 44px; font-weight: 800; line-height: 1; color: var(--accent); -webkit-text-stroke: 2px #fff; paint-order: stroke fill; z-index: 1; }
 .kecil-harga { font-size: 13px; }
-.nota-ebook { display: flex; gap: 8px; align-items: flex-start; margin: 0; padding: 10px 12px; background: var(--accent-soft); border-radius: 10px; color: #134E48; line-height: 1.45; }
+.nota-ebook { display: flex; gap: 8px; align-items: flex-start; margin: 0; padding: 10px 12px; background: var(--accent-soft); border-radius: 10px; color: #2F3B12; line-height: 1.45; }
 .nota-ebook svg { flex: none; margin-top: 1px; }
 .disukai-ikon { color: var(--danger); }
 
 .kulit-bertag { position: relative; display: inline-flex; flex-direction: column; }
 .tag-mini { position: absolute; left: 4px; bottom: 4px; font-size: 9px; font-weight: 800; color: #fff; background: #4338CA; padding: 2px 6px; border-radius: 5px; }
 .tag-mini-pt { background: #A1490B; left: auto; right: 4px; }
+
+.logo-img { width: 34px; height: 34px; border-radius: 50%; display: block; }
+.logo-besar-img { width: 84px; height: 84px; border-radius: 50%; display: block; }
+
+/* ===== Fasa 5: ebook dilindungi, Billplz, pengesahan ===== */
+.seksyen-luar { margin: 10px 12px; }
+.kotak-pdf { display: flex; flex-direction: column; gap: 8px; }
+.slot-pdf { display: flex; align-items: center; gap: 12px; text-align: left; padding: 14px; border: 1.5px dashed var(--accent); border-radius: var(--radius); background: var(--accent-soft); color: var(--ink); font: inherit; cursor: pointer; }
+.slot-pdf b { word-break: break-all; }
+.maju { position: relative; height: 30px; border-radius: 8px; background: #E7EBDD; overflow: hidden; }
+.maju > div { position: absolute; inset: 0 auto 0 0; background: var(--accent); transition: width .3s; }
+.maju > span { position: relative; display: flex; align-items: center; height: 100%; padding: 0 10px; color: #fff; mix-blend-mode: difference; font-weight: 600; }
+.kotak-sah { border-top: 1px solid var(--line); padding-top: 14px; margin-top: 6px; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.kotak-sah h2 { font-size: 15px; margin: 0; gap: 6px; }
+.kotak-sah .lajur { width: 100%; gap: 8px; }
+.bayaran { display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; padding: 36px 20px; margin: 16px 12px; }
+.bayaran h2 { margin: 4px 0 0; }
+.bayaran .btn { width: 100%; max-width: 320px; justify-content: center; }
+
+.ebook { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.ebook-sorok .ebook-isi { filter: blur(24px); }
+.ebook-atas { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 8px; padding: 8px 10px; background: #fff; border-bottom: 1px solid var(--line); }
+.ebook-atas .baca-tajuk-cerita { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 40vw; }
+.suis-mod { display: flex; background: rgba(120,120,120,.14); border-radius: 999px; padding: 3px; }
+.suis-mod button { border: 0; background: none; font: inherit; font-size: 12.5px; font-weight: 600; padding: 6px 11px; border-radius: 999px; color: inherit; cursor: pointer; }
+.suis-mod button.aktif { background: var(--accent); color: #fff; }
+.ebook-panel { position: sticky; top: 56px; z-index: 6; margin: 8px 10px 0; padding: 14px; background: #fff; color: var(--ink); border-radius: var(--radius); box-shadow: 0 8px 28px rgba(0,0,0,.14); display: flex; flex-direction: column; gap: 12px; }
+.ebook-panel label { display: flex; flex-direction: column; gap: 6px; font-size: 13.5px; }
+.ebook-panel input[type=range] { accent-color: var(--accent); width: 100%; }
+.tema-btn { flex: 1; border: 1.5px solid var(--line); border-radius: 10px; padding: 9px; font: inherit; font-weight: 600; cursor: pointer; }
+.tema-btn.aktif { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+.ebook-isi { flex: 1; overflow-x: auto; padding: 14px 10px 90px; }
+.ebook-halaman { position: relative; max-width: 820px; min-width: 100%; margin: 0 auto; }
+@media (min-width: 700px) { .ebook-halaman { min-width: 0; } }
+.ebook-kanvas { display: block; width: 100%; height: auto; background: #fff; box-shadow: 0 2px 14px rgba(0,0,0,.12); pointer-events: none; }
+.tera-air { position: absolute; inset: 0; pointer-events: none; background-repeat: repeat; }
+.ebook-teks { position: relative; max-width: 680px; margin: 0 auto; padding: 8px 8px 20px; font-family: 'Literata', Georgia, serif; text-align: justify; hyphens: auto; }
+.ebook-teks p { margin: 0 0 1.05em; }
+.ebook-bawah { position: fixed; bottom: 0; left: 0; right: 0; z-index: 5; display: flex; align-items: center; gap: 10px; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); background: #fff; border-top: 1px solid rgba(0,0,0,.08); }
+.ebook-bawah input[type=range] { accent-color: var(--accent); }
+.ebook-bawah .btn { padding: 9px 14px; }
+@media print { body * { display: none !important; } body::after { content: 'Ebook MyBookestra tidak boleh dicetak.'; display: block !important; } }

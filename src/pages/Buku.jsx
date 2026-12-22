@@ -14,6 +14,8 @@ export default function Buku() {
   const [b, setB] = useState(undefined)
   const [ulasan, setUlasan] = useState({ purata: 0, bil: 0 })
   const [disimpan, setDisimpan] = useState(false)
+  const [akses, setAkses] = useState(false)
+  const [beli, setBeli] = useState('')
 
   useEffect(() => {
     supabase.from('listings').select(LISTING_SELECT).eq('id', id).maybeSingle().then(async ({ data }) => {
@@ -29,6 +31,7 @@ export default function Buku() {
   useEffect(() => {
     if (!user) return
     supabase.from('listing_saves').select('listing_id').eq('user_id', user.id).eq('listing_id', id).maybeSingle().then(({ data }) => setDisimpan(!!data))
+    supabase.from('ebook_access').select('listing_id').eq('user_id', user.id).eq('listing_id', id).maybeSingle().then(({ data }) => setAkses(!!data))
   }, [id, user?.id])
 
   async function togolSimpan() {
@@ -39,6 +42,23 @@ export default function Buku() {
       ? await supabase.from('listing_saves').delete().eq('user_id', user.id).eq('listing_id', id)
       : await supabase.from('listing_saves').insert({ user_id: user.id, listing_id: id })
     if (error) setDisimpan(sedang)
+  }
+  async function dapatkanEbook() {
+    if (!user) return nav('/log-masuk')
+    setBeli('sibuk')
+    if (Number(b.harga) === 0) {
+      const { error } = await supabase.rpc('dapatkan_ebook_percuma', { p_listing: id })
+      if (error) { setBeli(''); return alert('Tidak berjaya: ' + error.message) }
+      return nav(`/ebook/${id}`)
+    }
+    rekodMinat()
+    const { data, error } = await supabase.functions.invoke('cipta-bil', { body: { listing_id: id } })
+    if (data?.sudah_ada) return nav(`/ebook/${id}`)
+    if (data?.url) { location.href = data.url; return }
+    let kod = data?.kod, mesej = data?.ralat
+    if (error?.context?.json) { const j = await error.context.json().catch(() => ({})); kod = j.kod; mesej = j.ralat }
+    setBeli(kod === 'belum_aktif' ? 'belum' : '')
+    if (kod !== 'belum_aktif') alert(mesej || 'Pembayaran tidak dapat dimulakan. Cuba lagi sebentar.')
   }
   function rekodMinat() {
     if (user && user.id !== b?.seller_id) supabase.from('listing_interest').upsert({ user_id: user.id, listing_id: id }, { onConflict: 'user_id,listing_id', ignoreDuplicates: true }).then(() => {})
@@ -72,7 +92,7 @@ export default function Buku() {
         {b.kedai?.profil && (
           <div className="kotak-penjual">
             <Avatar profil={b.kedai.profil} size={44} />
-            <div className="flex1"><b>{b.kedai.nama_kedai}</b><div><span className="lencana-penjual"><Icon name="shield" size={12} stroke="#0F766E" width={2.2} />Penjual disahkan</span></div></div>
+            <div className="flex1"><b>{b.kedai.nama_kedai}</b><div><span className="lencana-penjual"><Icon name="shield" size={12} stroke="#556B2F" width={2.2} />Penjual disahkan</span></div></div>
             <Link to={`/kedai/${b.kedai.profil.username}`} className="btn btn-garis btn-kecil">Lihat kedai</Link>
           </div>
         )}
@@ -81,22 +101,34 @@ export default function Buku() {
       <section className="kad seksyen spek">{spek.map(([k, v]) => <div key={k}><span className="kelabu">{k}</span><b>{v}</b></div>)}</section>
       {ebook ? (
         <section className="kad seksyen baris-mula">
-          <span className="ikon-bulat"><Icon name="shield" size={20} stroke="#0F766E" /></span>
-          <div className="kecil"><b className="hitam" style={{ fontSize: 14 }}>Ebook dilindungi</b><br /><span className="kelabu">Dibaca terus dalam MyBookestra selepas dibeli, tanpa fail untuk dimuat turun. Pembelian ebook akan dibuka tidak lama lagi.</span></div>
+          <span className="ikon-bulat"><Icon name="shield" size={20} stroke="#556B2F" /></span>
+          <div className="kecil"><b className="hitam" style={{ fontSize: 14 }}>Ebook dilindungi</b><br /><span className="kelabu">Dibaca terus dalam MyBookestra selepas dibeli, tanpa fail untuk dimuat turun. Selepas bayaran disahkan, ebook masuk ke Rak anda secara automatik.{b.ebook_halaman ? ` ${b.ebook_halaman} halaman.` : ''}</span></div>
         </section>
       ) : (
         <section className="kad seksyen baris-mula">
-          <span className="ikon-bulat"><Icon name="truck" size={20} stroke="#0F766E" /></span>
+          <span className="ikon-bulat"><Icon name="truck" size={20} stroke="#556B2F" /></span>
           <div className="kecil"><b className="hitam" style={{ fontSize: 14 }}>Penghantaran oleh penjual</b><br /><span className="kelabu">Kos, kaedah dan bayaran dipersetujui terus bersama penjual. MyBookestra tidak memproses bayaran.</span></div>
         </section>
       )}
       {(b.gambar ?? []).length > 0 && <section className="kad seksyen"><div className="pratonton-grid">{b.gambar.map((g, i) => <img key={i} src={g.url} alt={`Gambar ${i + 1}`} className="pratonton" />)}</div></section>}
 
+      {beli === 'belum' && <p className="kotak-catatan seksyen-luar">Pembayaran dalam talian akan dibuka tidak lama lagi. Simpan ebook ini (ikon hati) dan cuba semula nanti.</p>}
+      {milik && ebook && (
+        <div className="input-bawah bar-beli">
+          {b.ebook_status === 'sedia'
+            ? <Link to={`/ebook/${b.id}`} className="btn btn-garis flex1 btn-besar"><Icon name="eye" size={19} />Pratonton ebook saya</Link>
+            : <Link to={`/jual/sunting/${b.id}`} className="btn btn-utama flex1 btn-besar"><Icon name="upload" size={19} stroke="#fff" />{b.ebook_status === 'memproses' ? 'Pemprosesan belum selesai, muat naik semula' : 'Muat naik PDF ebook'}</Link>}
+        </div>
+      )}
       {!milik && (
         <div className="input-bawah bar-beli">
           <button className="btn btn-garis btn-ikon-besar" aria-label="Kongsi pautan" onClick={salin}><Icon name="send" size={22} /></button>
           {ebook
-            ? <button className="btn btn-utama flex1 btn-besar" disabled>Pembelian ebook akan dibuka</button>
+            ? akses
+              ? <Link to={`/ebook/${b.id}`} className="btn btn-utama flex1 btn-besar"><Icon name="bookopen" size={20} stroke="#fff" />Baca sekarang</Link>
+              : b.ebook_status !== 'sedia'
+              ? <button className="btn btn-utama flex1 btn-besar" disabled>Ebook sedang disediakan</button>
+              : <button className="btn btn-utama flex1 btn-besar" disabled={beli === 'sibuk' || beli === 'belum'} onClick={dapatkanEbook}>{beli === 'sibuk' ? 'Sebentar…' : Number(b.harga) === 0 ? 'Dapatkan percuma' : `Beli ${rm(b.harga)}`}</button>
             : wa
             ? <a href={wa} target="_blank" rel="noopener noreferrer" className="btn btn-utama flex1 btn-besar" onClick={rekodMinat}><Icon name="phone" size={20} stroke="#fff" width={2} />Hubungi penjual (WhatsApp)</a>
             : <button className="btn btn-utama flex1 btn-besar" onClick={() => nav(`/kedai/${b.kedai?.profil?.username}`)}>Lihat kedai penjual</button>}

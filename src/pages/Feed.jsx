@@ -32,7 +32,7 @@ export default function Feed() {
   return (
     <>
       <header className="topbar">
-        <Link to="/" className="jenama"><span className="logo"><Icon name="quill" size={18} stroke="#fff" width={2.2} /></span><h1>MyBookestra</h1></Link>
+        <Link to="/" className="jenama"><img src="/logo-64.png" alt="" className="logo-img" width="34" height="34" /><h1>MyBookestra</h1></Link>
         <div className="topbar-kanan">
           <Link to="/teroka" className="ikon-btn" aria-label="Cari"><Icon name="search" /></Link>
           <Loceng />
@@ -46,7 +46,7 @@ export default function Feed() {
             <Link to="/tulis" className="input-palsu">Apa yang sedang anda tulis atau baca?</Link>
           </div>
           <div className="baris-btn">
-            <Link to="/tulis?jenis=teks&gambar=1" className="btn-lembut"><Icon name="image" size={18} stroke="#0F766E" />Gambar</Link>
+            <Link to="/tulis?jenis=teks&gambar=1" className="btn-lembut"><Icon name="image" size={18} stroke="#556B2F" />Gambar</Link>
             <Link to="/tulis?jenis=petikan" className="btn-lembut"><Icon name="book" size={18} stroke="#A1490B" />Petikan</Link>
             <Link to="/tulis?jenis=ulasan" className="btn-lembut"><Icon name="star" size={18} stroke="#B45309" />Ulasan</Link>
           </div>

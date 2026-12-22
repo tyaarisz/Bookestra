@@ -51,7 +51,7 @@ export default function KedaiPenjual() {
             <Link to={`/u/${p.username}`} className="kecil kelabu">@{p.username}</Link>
           </div>
         </div>
-        <div className="baris kecil-jarak"><Lencana peranan={p.peranan} /><span className="lencana-penjual"><Icon name="shield" size={12} stroke="#0F766E" width={2.2} />Penjual disahkan</span>{!s.aktif && <span className="tag-pratempah tag-sorok statik">Digantung</span>}</div>
+        <div className="baris kecil-jarak"><Lencana peranan={p.peranan} /><span className="lencana-penjual"><Icon name="shield" size={12} stroke="#556B2F" width={2.2} />Penjual disahkan</span>{!s.aktif && <span className="tag-pratempah tag-sorok statik">Digantung</span>}</div>
         {s.penerangan && <p className="bio">{s.penerangan}</p>}
         {milik && !sunting && (
           <div className="nota-milik kecil">

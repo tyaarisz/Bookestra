@@ -9,7 +9,7 @@ import Kulit from '../components/Kulit'
 import KadCerita, { StatusCerita } from '../components/KadCerita'
 import { Loceng, Memuat, Kosong } from '../components/ui'
 
-const TAPIS = [['semua', 'Semua'], ['dibaca', 'Sedang dibaca'], ['disimpan', 'Disimpan'], ['selesai', 'Selesai']]
+const TAPIS = [['semua', 'Semua'], ['dibaca', 'Sedang dibaca'], ['disimpan', 'Disimpan'], ['selesai', 'Selesai'], ['ebook', 'Ebook']]
 
 const GENRE_CIP = ['Semua', 'Cinta', 'Kekeluargaan', 'Seram', 'Thriller', 'Fantasi', 'Sejarah', 'Cerpen', 'Puisi', 'Fiksyen', 'Bukan fiksyen']
 
@@ -102,7 +102,7 @@ function Teroka() {
             <Link to={`/cerita/${sambung.story_id}/bab/${Math.min(sambung.bab_terakhir + 1, sambung.cerita.bil_bab) || 1}`} className="kad sambung-ringkas">
               <Kulit buku={{ id: sambung.cerita.id, tajuk: sambung.cerita.tajuk, penulis: '', kulit_url: sambung.cerita.kulit_url }} lebar={44} />
               <span className="flex1"><span className="label-hijau blok">SAMBUNG MEMBACA</span><b>{sambung.cerita.tajuk}</b><span className="kecil kelabu"> · Bab {Math.min(sambung.bab_terakhir + 1, sambung.cerita.bil_bab)}</span></span>
-              <Icon name="chev" size={18} stroke="#0F766E" />
+              <Icon name="chev" size={18} stroke="#556B2F" />
             </Link>
           )}
           {kosong
@@ -122,10 +122,17 @@ function Rak() {
   const { user } = useAuth()
   const [rak, setRak] = useState(null)
   const [tapis, setTapis] = useState('semua')
+  const [ebook, setEbook] = useState([])
 
   useEffect(() => {
     (async () => {
       if (user) {
+        supabase.from('ebook_access').select('listing_id, created_at, buku:listings(id, tajuk, penulis, kulit_url, ebook_halaman)').eq('user_id', user.id).order('created_at', { ascending: false })
+          .then(async ({ data: e }) => {
+            const { data: pr } = await supabase.from('ebook_progress').select('listing_id, halaman').eq('user_id', user.id)
+            const m = Object.fromEntries((pr ?? []).map((x) => [x.listing_id, x.halaman]))
+            setEbook((e ?? []).filter((x) => x.buku).map((x) => ({ ...x, halaman: m[x.listing_id] ?? 0 })))
+          })
         const { data } = await supabase.from('library').select(`*, cerita:stories(${STORY_SELECT})`).eq('user_id', user.id).order('updated_at', { ascending: false }).limit(100)
         setRak((data ?? []).filter((r) => r.cerita))
       } else setRak([])
@@ -158,7 +165,7 @@ function Rak() {
           </Link>
         </div>
       )}
-      {rak.length > 0 && (
+      {(rak.length > 0 || ebook.length > 0) && (
         <div className="cip-baris" role="tablist" aria-label="Tapis rak">
           {TAPIS.map(([v, t]) => <button key={v} role="tab" aria-selected={tapis === v} className={'cip' + (tapis === v ? ' aktif' : '')} onClick={() => setTapis(v)}>{t}</button>)}
         </div>
@@ -169,13 +176,29 @@ function Rak() {
         {kumpulan.disimpan.map((r) => <KadCerita key={r.story_id} s={r.cerita} />)}</section>}
       {papar('selesai') && kumpulan.selesai.length > 0 && <section className="kad seksyen"><h2 className="seksyen-tajuk">Selesai dibaca</h2>
         {kumpulan.selesai.map((r) => <KadCerita key={r.story_id} s={r.cerita} />)}</section>}
-      {tapis === 'semua' && (
-        <section className="kad seksyen baris-mula">
-          <span className="ikon-bulat"><Icon name="book" size={20} stroke="#0F766E" /></span>
-          <div className="kecil"><b className="hitam" style={{ fontSize: 14 }}>Ebook saya — akan datang</b><br /><span className="kelabu">Ebook yang dibeli akan dibaca terus di sini, dilindungi dan tidak boleh dimuat turun.</span></div>
+      {papar('ebook') && ebook.length > 0 && (
+        <section className="kad seksyen"><h2 className="seksyen-tajuk">Ebook saya</h2>
+          {ebook.map((x) => (
+            <Link key={x.listing_id} to={`/ebook/${x.listing_id}`} className="baris-cerita">
+              <Kulit buku={x.buku} lebar={58} />
+              <span className="flex1 lajur">
+                <b>{x.buku.tajuk}</b>
+                <span className="kecil kelabu">{x.buku.penulis}{x.buku.ebook_halaman ? ` · ${x.halaman ? `Hal. ${x.halaman} / ${x.buku.ebook_halaman}` : `${x.buku.ebook_halaman} halaman`}` : ''}</span>
+                {x.halaman > 0 && x.buku.ebook_halaman > 0 && <span className="bar-kecil" aria-hidden="true"><span style={{ width: `${Math.round((x.halaman / x.buku.ebook_halaman) * 100)}%` }} /></span>}
+              </span>
+              <span className="btn btn-garis btn-kecil">{x.halaman ? 'Sambung' : 'Baca'}</span>
+            </Link>
+          ))}
         </section>
       )}
-      {rak.length === 0 && <Kosong ikon="bookopen" tajuk="Rak anda masih kosong" teks="Karya yang anda baca atau simpan akan muncul di sini."><Link to="/karya" className="btn btn-utama">Teroka karya</Link></Kosong>}
+      {tapis === 'semua' && ebook.length === 0 && (
+        <section className="kad seksyen baris-mula">
+          <span className="ikon-bulat"><Icon name="book" size={20} stroke="#556B2F" /></span>
+          <div className="kecil"><b className="hitam" style={{ fontSize: 14 }}>Ebook saya</b><br /><span className="kelabu">Ebook yang anda beli di Kedai masuk ke sini secara automatik, dibaca terus dalam MyBookestra.</span></div>
+          <Link to="/kedai?tab=ebook" className="btn btn-garis btn-kecil">Ke Kedai</Link>
+        </section>
+      )}
+      {rak.length === 0 && ebook.length === 0 && <Kosong ikon="bookopen" tajuk="Rak anda masih kosong" teks="Karya yang anda baca atau simpan akan muncul di sini."><Link to="/karya" className="btn btn-utama">Teroka karya</Link></Kosong>}
     </>
   )
 }
@@ -228,7 +251,7 @@ export default function Karya() {
           </button>
         ))}
       </div>
-      {tab === 'tulis' && <div className="tajuk-studio"><Icon name="edit" size={18} stroke="#0F766E" />Studio menulis</div>}
+      {tab === 'tulis' && <div className="tajuk-studio"><Icon name="edit" size={18} stroke="#556B2F" />Studio menulis</div>}
       {tab === 'teroka' ? <Teroka /> : tab === 'rak' ? <Rak /> : <Tulis />}
     </>
   )

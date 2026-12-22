@@ -26,7 +26,7 @@ function Rel({ tajuk, ikon, senarai }) {
   if (!senarai?.length) return null
   return (
     <section className="kad seksyen baris-teroka">
-      <h2 className="seksyen-tajuk baris">{ikon && <Icon name={ikon} size={18} stroke="#0F766E" />}{tajuk}</h2>
+      <h2 className="seksyen-tajuk baris">{ikon && <Icon name={ikon} size={18} stroke="#556B2F" />}{tajuk}</h2>
       <div className="rak-mendatar">
         {senarai.map((b) => (
           <Link key={b.id} to={`/kedai/buku/${b.id}`} className="kulit-mendatar">
@@ -160,7 +160,7 @@ function Teroka({ user, saya }) {
           )}
           {user && saya && !saya.penjual && (
             <Link to="/jual/mohon" className="kad ajak-jual">
-              <span className="ajak-ikon"><Icon name="store" size={24} stroke="#0F766E" /></span>
+              <span className="ajak-ikon"><Icon name="store" size={24} stroke="#556B2F" /></span>
               <span><b>Penulis atau penerbit?</b><br /><span className="kecil kelabu">{saya.permohonan?.status === 'menunggu' ? 'Permohonan anda sedang disemak.' : 'Mohon untuk menjual buku anda di sini.'}</span></span>
               <Icon name="chev" size={18} stroke="#5B6270" />
             </Link>
@@ -188,7 +188,7 @@ function Katalog({ jenis }) {
   return (
     <>
       <div className="kad kedai-atas">
-        {jenis === 'ebook' && <p className="nota-ebook kecil"><Icon name="shield" size={16} stroke="#0F766E" />Ebook dibaca terus dalam MyBookestra dan tidak boleh dimuat turun, jadi karya penulis lebih terlindung.</p>}
+        {jenis === 'ebook' && <p className="nota-ebook kecil"><Icon name="shield" size={16} stroke="#556B2F" />Ebook dibaca terus dalam MyBookestra dan tidak boleh dimuat turun, jadi karya penulis lebih terlindung.</p>}
         <KotakCari nilai={cari} ubah={setCari} ph={`Cari ${nama}`} />
         <div className="cip-baris kecil-pad" role="tablist" aria-label="Kategori">
           {['Semua', ...KATEGORI, ...(jenis === 'fizikal' ? ['Pra-tempah'] : [])].map((k) => (

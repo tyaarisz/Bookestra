@@ -4,7 +4,8 @@ import { supabase } from '../lib/supabase'
 import { useAuth } from '../lib/auth'
 import { ambilSuapan, POST_SELECT, lengkapkanStatus } from '../lib/posts'
 import { ringkasNombor } from '../lib/utils'
-import { statusPenjual } from '../lib/kedai'
+import { statusPenjual, LISTING_SELECT } from '../lib/kedai'
+import KadBuku from '../components/KadBuku'
 import { STORY_SELECT } from '../lib/karya'
 import KadCerita, { StatusCerita } from '../components/KadCerita'
 import PostCard from '../components/PostCard'
@@ -24,6 +25,8 @@ export default function Profil() {
   const [memuat, setMemuat] = useState(true)
   const sayaSendiri = user && p && user.id === p.id
   const [kedai, setKedai] = useState(null)
+  const [subKarya, setSubKarya] = useState('percuma')
+  const [buku, setBuku] = useState([])
 
   useEffect(() => {
     setP(undefined); setTab('post')
@@ -47,6 +50,8 @@ export default function Profil() {
       if (tab === 'karya') {
         const { data } = await supabase.from('stories').select(STORY_SELECT).eq('author_id', p.id).neq('status', 'draf').order('updated_at', { ascending: false })
         setPosts((data ?? []).map((s) => ({ ...s, _cerita: true })))
+        const { data: l } = await supabase.from('listings').select(LISTING_SELECT).eq('seller_id', p.id).eq('aktif', true).order('created_at', { ascending: false }).limit(60)
+        setBuku(l ?? [])
       } else if (tab === 'disimpan') {
         const { data } = await supabase.from('bookmarks').select(`created_at, post:posts(${POST_SELECT})`).eq('user_id', user.id).order('created_at', { ascending: false }).limit(30)
         setPosts(await lengkapkanStatus((data ?? []).map((r) => r.post).filter(Boolean), user.id))
@@ -107,8 +112,8 @@ export default function Profil() {
         {p.bio && <p className="bio">{p.bio}</p>}
         {kedai?.penjual?.aktif && (
           <Link to={`/kedai/${p.username}`} className="kad-listing pautan-kedai">
-            <span className="ikon-bulat"><Icon name="store" size={20} stroke="#0F766E" /></span>
-            <span className="flex1"><b>{kedai.penjual.nama_kedai}</b><br /><span className="lencana-penjual"><Icon name="shield" size={12} stroke="#0F766E" width={2.2} />Penjual disahkan</span></span>
+            <span className="ikon-bulat"><Icon name="store" size={20} stroke="#556B2F" /></span>
+            <span className="flex1"><b>{kedai.penjual.nama_kedai}</b><br /><span className="lencana-penjual"><Icon name="shield" size={12} stroke="#556B2F" width={2.2} />Penjual disahkan</span></span>
             <Icon name="chev" size={18} stroke="#5B6270" />
           </Link>
         )}
@@ -131,11 +136,19 @@ export default function Profil() {
         ))}
       </div>
       <div className="senarai">
-        {!memuat && tab === 'karya' && posts.length > 0 && <div className="kad seksyen">{posts.map((s) => <KadCerita key={s.id} s={s} meta={s.genre} kanan={<StatusCerita status={s.status} />} />)}</div>}
+        {!memuat && tab === 'karya' && (
+          <div className="cip-baris" role="tablist" aria-label="Jenis karya">
+            {[['percuma', `Bacaan percuma · ${posts.length}`], ['kedai', `Di Kedai · ${buku.length}`]].map(([v, t]) => <button key={v} role="tab" aria-selected={subKarya === v} className={'cip' + (subKarya === v ? ' aktif' : '')} onClick={() => setSubKarya(v)}>{t}</button>)}
+          </div>
+        )}
+        {!memuat && tab === 'karya' && subKarya === 'percuma' && posts.length > 0 && <div className="kad seksyen">{posts.map((s) => <KadCerita key={s.id} s={s} meta={s.genre} kanan={<StatusCerita status={s.status} />} />)}</div>}
+        {!memuat && tab === 'karya' && subKarya === 'kedai' && (buku.length > 0
+          ? <div className="grid-buku seksyen-luar">{buku.map((b) => <KadBuku key={b.id} buku={b} />)}</div>
+          : <Kosong ikon="store" tajuk="Tiada buku di Kedai" teks={kedai?.penjual?.aktif ? 'Buku dan ebook yang dijual akan dipaparkan di sini.' : 'Pengguna ini belum menjual di Kedai MyBookestra.'} />)}
         {!memuat && tab !== 'karya' && posts.map((x) => <PostCard key={x.id} post={x} onPadam={(id) => setPosts((a) => a.filter((q) => q.id !== id))} />)}
       </div>
       {memuat && <Memuat />}
-      {!memuat && posts.length === 0 && <Kosong tajuk={{ post: 'Belum ada post', karya: 'Belum ada karya diterbitkan', ulasan: 'Belum ada ulasan', disimpan: 'Tiada post disimpan' }[tab]} />}
+      {!memuat && posts.length === 0 && !(tab === 'karya' && subKarya === 'kedai') && <Kosong tajuk={{ post: 'Belum ada post', karya: 'Belum ada bacaan percuma', ulasan: 'Belum ada ulasan', disimpan: 'Tiada post disimpan' }[tab]} />}
     </>
   )
 }
