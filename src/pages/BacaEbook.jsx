@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useCallback } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useParams, Link, Navigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../lib/auth'
@@ -10,68 +10,110 @@ const TEMA = { terang: ['#FFFFFF', '#1F1A14'], sepia: ['#F6EEDC', '#3B2F1E'], ge
 const simpanTetapan = (k, v) => { try { localStorage.setItem('ebook-' + k, JSON.stringify(v)) } catch { /* abaikan */ } }
 const bacaTetapan = (k, d) => { try { const v = localStorage.getItem('ebook-' + k); return v ? JSON.parse(v) : d } catch { return d } }
 
+// Satu halaman dalam Mod Halaman: dimuat bila hampir kelihatan, dikosongkan bila jauh (jimat memori)
+function HalamanKanvas({ h, teraAir }) {
+  const kotak = useRef(); const kanvas = useRef()
+  const [keadaan, setKeadaan] = useState('kosong')
+  useEffect(() => {
+    let dilukis = false, batal = false
+    const ob = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !dilukis) {
+        dilukis = true; setKeadaan('memuat')
+        gambarHalaman(h.image_path).then((bmp) => {
+          if (batal || !kanvas.current) return
+          kanvas.current.width = bmp.width; kanvas.current.height = bmp.height
+          kanvas.current.getContext('2d').drawImage(bmp, 0, 0); bmp.close?.()
+          setKeadaan('sedia')
+        }).catch(() => { dilukis = false; if (!batal) setKeadaan('ralat') })
+      } else if (!e.isIntersecting && dilukis && kanvas.current) {
+        dilukis = false; kanvas.current.width = 1; kanvas.current.height = 1; setKeadaan('kosong')
+      }
+    }, { rootMargin: '1800px 0px' })
+    ob.observe(kotak.current)
+    return () => { batal = true; ob.disconnect() }
+  }, [h.image_path])
+  return (
+    <div ref={kotak} className="ebook-halaman" data-no={h.no} style={{ aspectRatio: `${h.lebar || 1} / ${h.tinggi || 1.414}` }}>
+      <canvas ref={kanvas} className="ebook-kanvas" aria-label={`Halaman ${h.no}`} />
+      {keadaan !== 'sedia' && <span className="ebook-tunggu">{keadaan === 'ralat' ? 'Halaman gagal dimuatkan' : h.no}</span>}
+      <div className="tera-air" style={teraAir} aria-hidden="true" />
+    </div>
+  )
+}
+
 export default function BacaEbook() {
   const { id } = useParams()
   const { user, profil, memuat } = useAuth()
   const [b, setB] = useState(undefined)
-  const [jumlah, setJumlah] = useState(0)
+  const [halaman, setHalaman] = useState([])
   const [hal, setHal] = useState(1)
   const [mod, setMod] = useState(() => bacaTetapan('mod', 'halaman'))
   const [saiz, setSaiz] = useState(() => bacaTetapan('saiz', 19))
   const [jarak, setJarak] = useState(() => bacaTetapan('jarak', 1.75))
   const [tema, setTema] = useState(() => bacaTetapan('tema', 'sepia'))
   const [zoom, setZoom] = useState(1)
-  const [teks, setTeks] = useState('')
   const [panel, setPanel] = useState(false)
-  const [ralat, setRalat] = useState('')
   const [sorok, setSorok] = useState(false)
-  const kanvas = useRef()
-  const cache = useRef(new Map())
+  const mula = useRef(1)
+  const sedia = useRef(false)
+  const jumlah = halaman.length
 
   // akses: RLS hanya membenarkan halaman dibaca oleh pembeli, penjual atau admin
   useEffect(() => {
     if (!user) return
     ;(async () => {
       const { data: l } = await supabase.from('listings').select('id, tajuk, penulis, jenis, ebook_status, ebook_halaman, seller_id').eq('id', id).maybeSingle()
-      // RLS: halaman hanya kelihatan kepada pembeli, penjual atau admin
-      const { data: pg } = await supabase.from('ebook_pages').select('no').eq('listing_id', id).order('no', { ascending: false }).limit(1)
-      const n = pg?.[0]?.no ?? 0
-      const { data: p } = n ? await supabase.from('ebook_progress').select('halaman').eq('user_id', user.id).eq('listing_id', id).maybeSingle() : { data: null }
-      if (p?.halaman) setHal(Math.min(p.halaman, n))
-      setB(l && l.jenis === 'ebook' ? { ...l, akses: n > 0 } : null)
-      setJumlah(n)
+      const semua = []
+      for (let dari = 0; ; dari += 1000) {
+        const { data } = await supabase.from('ebook_pages').select('no, image_path, teks, lebar, tinggi').eq('listing_id', id).order('no').range(dari, dari + 999)
+        semua.push(...(data ?? []))
+        if (!data || data.length < 1000) break
+      }
+      const { data: p } = semua.length ? await supabase.from('ebook_progress').select('halaman').eq('user_id', user.id).eq('listing_id', id).maybeSingle() : { data: null }
+      mula.current = Math.min(p?.halaman || 1, semua.length || 1)
+      setHal(mula.current)
+      setHalaman(semua)
+      setB(l && l.jenis === 'ebook' ? { ...l, akses: semua.length > 0 } : null)
     })()
   }, [id, user?.id])
 
-  const muatHalaman = useCallback(async (no) => {
-    if (cache.current.has(no)) return cache.current.get(no)
-    const { data } = await supabase.from('ebook_pages').select('no, image_path, teks, lebar, tinggi').eq('listing_id', id).eq('no', no).maybeSingle()
-    if (!data) throw new Error('Halaman tidak ditemui')
-    const janji = gambarHalaman(data.image_path).then((bmp) => ({ ...data, bmp }))
-    cache.current.set(no, janji)
-    if (cache.current.size > 8) { const k = cache.current.keys().next().value; cache.current.delete(k) }
-    return janji
-  }, [id])
-
-  // lukis halaman pada kanvas (bukan <img>, jadi tiada "Simpan gambar")
+  // lompat ke halaman terakhir dibaca / kekalkan kedudukan bila tukar mod
   useEffect(() => {
-    if (!b?.akses || !jumlah) return
-    let batal = false
-    setRalat('')
-    muatHalaman(hal).then((d) => {
-      if (batal) return
-      setTeks(d.teks)
-      const c = kanvas.current
-      if (c && d.bmp) {
-        c.width = d.bmp.width; c.height = d.bmp.height
-        c.getContext('2d').drawImage(d.bmp, 0, 0)
+    if (!jumlah) return
+    sedia.current = false
+    const t = setTimeout(() => { lompat(mula.current, 'auto'); setTimeout(() => { sedia.current = true }, 300) }, 60)
+    return () => clearTimeout(t)
+  }, [jumlah, mod]) // eslint-disable-line
+
+  // kesan halaman semasa ketika menatal
+  useEffect(() => {
+    if (!jumlah) return
+    const kira = () => {
+      if (!sedia.current) return
+      const garis = window.innerHeight * 0.35
+      let semasa = 1
+      for (const el of document.querySelectorAll('[data-no]')) {
+        if (el.getBoundingClientRect().top <= garis) semasa = Number(el.dataset.no); else break
       }
-      if (hal < jumlah) muatHalaman(hal + 1).catch(() => {})
-    }).catch(() => !batal && setRalat('Halaman gagal dimuatkan. Semak sambungan internet.'))
-    supabase.from('ebook_progress').upsert({ user_id: user.id, listing_id: id, halaman: hal, updated_at: new Date().toISOString() }).then(() => {})
-    window.scrollTo(0, 0)
-    return () => { batal = true }
-  }, [hal, b?.akses, jumlah, mod]) // eslint-disable-line
+      setHal(semasa); mula.current = semasa
+    }
+    window.addEventListener('scroll', kira, { passive: true })
+    return () => window.removeEventListener('scroll', kira)
+  }, [jumlah, mod])
+
+  // simpan kemajuan (dilambatkan)
+  useEffect(() => {
+    if (!jumlah || !user) return
+    const t = setTimeout(() => supabase.from('ebook_progress').upsert({ user_id: user.id, listing_id: id, halaman: hal, updated_at: new Date().toISOString() }).then(() => {}), 1200)
+    return () => clearTimeout(t)
+  }, [hal, jumlah]) // eslint-disable-line
+
+  function lompat(no, behavior = 'smooth') {
+    const el = document.querySelector(`[data-no="${no}"]`)
+    if (!el) return
+    window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 64, behavior })
+    setHal(no); mula.current = no
+  }
 
   // sekatan: salin, klik kanan, cetak, simpan; kabur bila tab tidak aktif
   useEffect(() => {
@@ -80,19 +122,12 @@ export default function BacaEbook() {
       const k = e.key.toLowerCase()
       if ((e.ctrlKey || e.metaKey) && ['c', 'x', 'p', 's', 'a', 'u'].includes(k)) e.preventDefault()
       if (k === 'printscreen') { setSorok(true); setTimeout(() => setSorok(false), 1500) }
-      if (k === 'arrowright') setHal((h) => Math.min(h + 1, jumlah || h))
-      if (k === 'arrowleft') setHal((h) => Math.max(h - 1, 1))
     }
     const kabur = () => setSorok(document.hidden)
-    document.addEventListener('copy', halang); document.addEventListener('cut', halang)
-    document.addEventListener('contextmenu', halang); document.addEventListener('dragstart', halang)
-    document.addEventListener('keydown', kekunci); document.addEventListener('visibilitychange', kabur)
-    return () => {
-      document.removeEventListener('copy', halang); document.removeEventListener('cut', halang)
-      document.removeEventListener('contextmenu', halang); document.removeEventListener('dragstart', halang)
-      document.removeEventListener('keydown', kekunci); document.removeEventListener('visibilitychange', kabur)
-    }
-  }, [jumlah])
+    const ev = [['copy', halang], ['cut', halang], ['contextmenu', halang], ['dragstart', halang], ['keydown', kekunci], ['visibilitychange', kabur]]
+    ev.forEach(([n, f]) => document.addEventListener(n, f))
+    return () => ev.forEach(([n, f]) => document.removeEventListener(n, f))
+  }, [])
 
   useEffect(() => { simpanTetapan('mod', mod) }, [mod])
   useEffect(() => { simpanTetapan('saiz', saiz) }, [saiz])
@@ -110,27 +145,28 @@ export default function BacaEbook() {
   )
 
   // tera air peribadi: nama & emel pembeli, berulang dan samar
-  const tanda = `${profil?.nama ?? ''} · ${user.email}`
-  const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='340' height='200'><text x='10' y='120' transform='rotate(-24 170 100)' font-family='sans-serif' font-size='13' fill='rgba(120,120,120,0.16)'>${tanda.replace(/[<>&'"]/g, '')}</text></svg>`
+  const tanda = `${profil?.nama ?? ''} · ${user.email}`.replace(/[<>&'"]/g, '')
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='300' height='220'><text x='0' y='130' transform='rotate(-24 150 110)' font-family='sans-serif' font-size='13' fill='rgba(120,120,120,0.17)'>${tanda}</text></svg>`
   const teraAir = { backgroundImage: `url("data:image/svg+xml;utf8,${encodeURIComponent(svg)}")` }
   const [bg, fg] = TEMA[tema]
-  const perenggan = teks.split(/\n{2,}/).filter((p) => p.trim())
+  const selesa = mod === 'selesa'
+  const warnaBar = selesa ? { background: bg, color: fg, borderColor: tema === 'gelap' ? '#333' : '#E7E1D5' } : undefined
 
   return (
-    <div className={'ebook' + (sorok ? ' ebook-sorok' : '')} style={{ background: mod === 'selesa' ? bg : '#E9E7E2' }}>
-      <header className="ebook-atas" style={mod === 'selesa' ? { background: bg, color: fg, borderColor: tema === 'gelap' ? '#333' : '#E7E1D5' } : undefined}>
+    <div className={'ebook' + (sorok ? ' ebook-sorok' : '')} style={{ background: selesa ? bg : '#E9E7E2' }}>
+      <header className="ebook-atas" style={warnaBar}>
         <Link to="/karya?tab=rak" className="ikon-btn" aria-label="Tutup ebook" style={{ color: 'inherit' }}><Icon name="back" size={22} width={2.2} /></Link>
         <div className="flex1"><div className="baca-tajuk-cerita">{b.tajuk}</div><div className="kecil" style={{ opacity: 0.7 }}>Halaman {hal} / {jumlah}</div></div>
         <div className="suis-mod" role="radiogroup" aria-label="Mod bacaan">
-          <button role="radio" aria-checked={mod === 'halaman'} className={mod === 'halaman' ? 'aktif' : ''} onClick={() => setMod('halaman')}>Halaman</button>
-          <button role="radio" aria-checked={mod === 'selesa'} className={mod === 'selesa' ? 'aktif' : ''} onClick={() => setMod('selesa')}>Selesa</button>
+          <button role="radio" aria-checked={!selesa} className={!selesa ? 'aktif' : ''} onClick={() => setMod('halaman')}>Halaman</button>
+          <button role="radio" aria-checked={selesa} className={selesa ? 'aktif' : ''} onClick={() => setMod('selesa')}>Selesa</button>
         </div>
         <button className="ikon-btn aa" style={{ color: 'inherit' }} aria-label="Tetapan bacaan" aria-expanded={panel} onClick={() => setPanel((p) => !p)}>Aa</button>
       </header>
 
       {panel && (
         <div className="ebook-panel" role="dialog" aria-label="Tetapan bacaan">
-          {mod === 'selesa' ? (
+          {selesa ? (
             <>
               <label>Saiz huruf <b>{saiz}px</b><input type="range" min="14" max="30" value={saiz} onChange={(e) => setSaiz(Number(e.target.value))} /></label>
               <label>Jarak baris <b>{jarak.toFixed(2)}</b><input type="range" min="1.4" max="2.2" step="0.05" value={jarak} onChange={(e) => setJarak(Number(e.target.value))} /></label>
@@ -141,30 +177,36 @@ export default function BacaEbook() {
           ) : (
             <label>Zum <b>{Math.round(zoom * 100)}%</b><input type="range" min="1" max="2.5" step="0.1" value={zoom} onChange={(e) => setZoom(Number(e.target.value))} /></label>
           )}
-          <p className="kecil kelabu">{mod === 'halaman' ? 'Mod Halaman memaparkan rupa asal PDF.' : 'Mod Selesa memaparkan teks sahaja. Gambar dan susun atur hanya dalam Mod Halaman.'}</p>
+          <p className="kecil kelabu">{selesa ? 'Mod Selesa memaparkan teks sahaja. Gambar dan susun atur hanya dalam Mod Halaman.' : 'Mod Halaman memaparkan rupa asal PDF.'}</p>
         </div>
       )}
 
       <main className="ebook-isi" onClick={() => panel && setPanel(false)}>
-        {ralat && <p className="ralat tengah">{ralat}</p>}
-        {mod === 'halaman' ? (
-          <div className="ebook-halaman" style={{ width: `${zoom * 100}%` }}>
-            <canvas ref={kanvas} className="ebook-kanvas" aria-label={`Halaman ${hal}`} />
-            <div className="tera-air" style={teraAir} aria-hidden="true" />
-          </div>
-        ) : (
+        {selesa ? (
           <article className="ebook-teks" style={{ fontSize: saiz, lineHeight: jarak, color: fg }}>
-            <canvas ref={kanvas} hidden />
-            {perenggan.length ? perenggan.map((p, i) => <p key={i}>{p}</p>) : <p style={{ opacity: 0.6 }}>Halaman ini tiada teks (mungkin gambar). Tukar ke Mod Halaman untuk melihatnya.</p>}
+            {halaman.map((h) => {
+              const per = (h.teks ?? '').split(/\n{2,}/).filter((p) => p.trim())
+              return (
+                <section key={h.no} data-no={h.no} className="ebook-bahagian">
+                  {per.length ? per.map((p, i) => <p key={i}>{p}</p>) : <p className="ebook-tiada-teks">Halaman {h.no} tiada teks (mungkin gambar). Lihat dalam Mod Halaman.</p>}
+                  <div className="ebook-pemisah" aria-hidden="true"><span>{h.no}</span></div>
+                </section>
+              )
+            })}
             <div className="tera-air" style={teraAir} aria-hidden="true" />
           </article>
+        ) : (
+          <div className="ebook-tindan" style={{ width: `${zoom * 100}%` }}>
+            {halaman.map((h) => <HalamanKanvas key={h.no} h={h} teraAir={teraAir} />)}
+          </div>
         )}
+        <p className="ebook-tamat kecil">— Tamat · {b.tajuk} —</p>
       </main>
 
-      <nav className="ebook-bawah" aria-label="Navigasi halaman" style={mod === 'selesa' ? { background: bg, color: fg } : undefined}>
-        <button className="btn btn-garis" onClick={() => setHal((h) => Math.max(1, h - 1))} disabled={hal <= 1} aria-label="Halaman sebelum"><Icon name="back" size={18} /></button>
-        <input type="range" min="1" max={jumlah} value={hal} onChange={(e) => setHal(Number(e.target.value))} aria-label="Lompat ke halaman" className="flex1" />
-        <button className="btn btn-utama" onClick={() => setHal((h) => Math.min(jumlah, h + 1))} disabled={hal >= jumlah} aria-label="Halaman seterusnya"><Icon name="chev" size={18} stroke="#fff" /></button>
+      <nav className="ebook-bawah" aria-label="Lompat ke halaman" style={warnaBar}>
+        <span className="kecil tebal">{hal}</span>
+        <input type="range" min="1" max={jumlah} value={hal} onChange={(e) => lompat(Number(e.target.value), 'auto')} aria-label="Lompat ke halaman" className="flex1" />
+        <span className="kecil" style={{ opacity: 0.7 }}>{jumlah}</span>
       </nav>
     </div>
   )
