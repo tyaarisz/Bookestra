@@ -222,12 +222,13 @@ export default function Karya() {
     <>
       <header className="topbar"><h1 className="topbar-tajuk besar">Karya</h1><div className="topbar-kanan"><Loceng /></div></header>
       <div className="suis-karya" role="tablist" aria-label="Bahagian Karya">
-        {[['teroka', 'Teroka', 'compass'], ['rak', 'Rak', 'bookopen'], ['tulis', 'Tulis', 'edit']].map(([v, t, i]) => (
+        {[['teroka', 'Teroka', 'compass'], ['rak', 'Rak', 'bookopen']].map(([v, t, i]) => (
           <button key={v} role="tab" aria-selected={tab === v} className={tab === v ? 'aktif' : ''} onClick={() => setQs(v === 'teroka' ? {} : { tab: v }, { replace: true })}>
             <Icon name={i} size={17} />{t}
           </button>
         ))}
       </div>
+      {tab === 'tulis' && <div className="tajuk-studio"><Icon name="edit" size={18} stroke="#0F766E" />Studio menulis</div>}
       {tab === 'teroka' ? <Teroka /> : tab === 'rak' ? <Rak /> : <Tulis />}
     </>
   )

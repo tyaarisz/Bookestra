@@ -5,7 +5,7 @@ import { useAuth } from '../lib/auth'
 import { masaLalu } from '../lib/utils'
 import { Avatar, Lencana, TopBar, Memuat, Kosong } from '../components/ui'
 
-const TAB = [['menunggu', 'Menunggu'], ['penjual', 'Penjual'], ['laporan', 'Laporan']]
+const TAB = [['menunggu', 'Menunggu'], ['penjual', 'Penjual'], ['buku', 'Buku'], ['laporan', 'Laporan']]
 
 export default function Admin() {
   const { profil } = useAuth()
@@ -19,6 +19,9 @@ export default function Admin() {
       setData(data ?? [])
     } else if (tab === 'penjual') {
       const { data } = await supabase.from('sellers').select(`*, profil:profiles!sellers_user_id_fkey(${AUTHOR_FIELDS})`).order('created_at', { ascending: false })
+      setData(data ?? [])
+    } else if (tab === 'buku') {
+      const { data } = await supabase.from('listings').select('id, tajuk, penulis, jenis, harga, kulit_url, pilihan_editor, aktif, bil_minat, bil_simpan, kedai:sellers!listings_seller_id_fkey(nama_kedai)').order('created_at', { ascending: false }).limit(200)
       setData(data ?? [])
     } else {
       const { data } = await supabase.from('reports').select(`*, pelapor:profiles!reports_reporter_id_fkey(${AUTHOR_FIELDS}), post:posts(id, isi), komen:comments(id, isi, post_id), profil:profiles!reports_profile_id_fkey(username, nama)`).eq('status', 'baru').order('created_at', { ascending: false })
@@ -49,6 +52,11 @@ export default function Admin() {
     if (error) return alert(error.message)
     muat()
   }
+  async function togolEditor(b) {
+    const { error } = await supabase.from('listings').update({ pilihan_editor: !b.pilihan_editor }).eq('id', b.id)
+    if (error) return alert(error.message)
+    setData((d) => d.map((x) => (x.id === b.id ? { ...x, pilihan_editor: !x.pilihan_editor } : x)))
+  }
   async function laporan(r, status) {
     const { error } = await supabase.from('reports').update({ status }).eq('id', r.id)
     if (error) return alert(error.message)
@@ -62,7 +70,7 @@ export default function Admin() {
         {TAB.map(([v, t]) => <button key={v} role="tab" aria-selected={tab === v} className={tab === v ? 'aktif' : ''} onClick={() => setTab(v)}>{t}</button>)}
       </div>
       {data === null && <Memuat />}
-      {data?.length === 0 && <Kosong ikon="check" tajuk="Tiada apa-apa di sini" teks={{ menunggu: 'Tiada permohonan penjual yang menunggu.', penjual: 'Belum ada penjual.', laporan: 'Tiada laporan baharu.' }[tab]} />}
+      {data?.length === 0 && <Kosong ikon="check" tajuk="Tiada apa-apa di sini" teks={{ menunggu: 'Tiada permohonan penjual yang menunggu.', penjual: 'Belum ada penjual.', buku: 'Belum ada buku di Kedai.', laporan: 'Tiada laporan baharu.' }[tab]} />}
 
       {tab === 'menunggu' && data?.map((a) => (
         <div key={a.id} className="kad seksyen admin-kad">
@@ -87,6 +95,18 @@ export default function Admin() {
             <button className={'btn btn-kecil flex1 ' + (s.aktif ? 'btn-garis bahaya' : 'btn-utama')} onClick={() => togolAktif(s)}>{s.aktif ? 'Gantung' : 'Aktifkan'}</button></div>
         </div>
       ))}
+
+      {tab === 'buku' && data?.length > 0 && (
+        <div className="kad seksyen">
+          <p className="kecil kelabu">Tanda buku untuk dipaparkan dalam senarai <b>Pilihan editor</b> di Kedai.</p>
+          {data.map((b) => (
+            <div key={b.id} className="baris baris-bab">
+              <Link to={`/kedai/buku/${b.id}`} className="flex1 hitam"><b>{b.tajuk}</b><span className="kecil kelabu blok">{b.kedai?.nama_kedai} · {b.jenis === 'ebook' ? 'Ebook' : 'Fizikal'} · {b.bil_minat} minat · {b.bil_simpan} simpan{!b.aktif ? ' · disorok' : ''}</span></Link>
+              <button className={'btn btn-kecil ' + (b.pilihan_editor ? 'btn-utama' : 'btn-garis')} aria-pressed={b.pilihan_editor} onClick={() => togolEditor(b)}>{b.pilihan_editor ? '★ Pilihan editor' : 'Jadikan pilihan'}</button>
+            </div>
+          ))}
+        </div>
+      )}
 
       {tab === 'laporan' && data?.map((r) => (
         <div key={r.id} className="kad seksyen admin-kad">

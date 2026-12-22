@@ -9,6 +9,7 @@ export default function KadBuku({ buku, tunjukKedai = true }) {
       <div className="kad-buku-kulit">
         <Kulit buku={buku} lebar={104} />
         {buku.pra_tempah && <span className="tag-pratempah">Pra-tempah</span>}
+        {buku.jenis === 'ebook' && <span className="tag-ebook">Ebook</span>}
         {!buku.aktif && <span className="tag-pratempah tag-sorok">Disorok</span>}
       </div>
       <div className="kad-buku-tajuk">{buku.tajuk}</div>

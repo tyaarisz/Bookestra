@@ -8,7 +8,7 @@ import Icon from '../components/Icon'
 import Kulit from '../components/Kulit'
 import { TopBar, Memuat, Kosong } from '../components/ui'
 
-const KOSONG = { tajuk: '', penulis: '', kategori: 'Novel', format: 'Kulit lembut', harga: '', stok: '', sinopsis: '', isbn: '', halaman: '', pra_tempah: false, tarikh_hantar: '', aktif: true, kulit_url: null, gambar: [] }
+const KOSONG = { jenis: 'fizikal', pilihan_penerbit: false, tajuk: '', penulis: '', kategori: 'Novel', format: 'Kulit lembut', harga: '', stok: '', sinopsis: '', isbn: '', halaman: '', pra_tempah: false, tarikh_hantar: '', aktif: true, kulit_url: null, gambar: [] }
 
 export default function BorangBuku() {
   const { id } = useParams()
@@ -59,10 +59,11 @@ export default function BorangBuku() {
     if (!(harga >= 0)) return setRalat('Harga tidak sah.')
     setSibuk(true)
     const data = {
-      tajuk: b.tajuk.trim(), penulis: b.penulis.trim(), kategori: b.kategori, format: b.format, harga,
+      jenis: b.jenis, pilihan_penerbit: profil?.peranan === 'penerbit' ? b.pilihan_penerbit : false,
+      tajuk: b.tajuk.trim(), penulis: b.penulis.trim(), kategori: b.kategori, format: b.jenis === 'ebook' ? 'Ebook' : b.format, harga,
       stok: parseInt(b.stok || '0', 10), sinopsis: b.sinopsis.trim() || null, isbn: b.isbn.trim() || null,
       halaman: b.halaman ? parseInt(b.halaman, 10) : null, pra_tempah: b.pra_tempah,
-      tarikh_hantar: b.pra_tempah && b.tarikh_hantar ? b.tarikh_hantar : null, aktif: b.aktif, kulit_url: b.kulit_url, gambar: b.gambar,
+      tarikh_hantar: b.jenis === 'fizikal' && b.pra_tempah && b.tarikh_hantar ? b.tarikh_hantar : null, aktif: b.aktif, kulit_url: b.kulit_url, gambar: b.gambar,
     }
     const res = id
       ? await supabase.from('listings').update(data).eq('id', id).select('id').single()
@@ -105,23 +106,31 @@ export default function BorangBuku() {
             <span className="kecil kelabu">Gambar tambahan (pilihan, maks 4)</span>
           </div>
         </div>
+        <fieldset className="pilih-peranan">
+          <legend>Jenis</legend>
+          {[['fizikal', 'Buku fizikal', 'Dihantar kepada pembeli'], ['ebook', 'Ebook', 'Dibaca dalam MyBookestra']].map(([v, t, k]) => (
+            <label key={v} className={'pilihan' + (b.jenis === v ? ' dipilih' : '')}><input type="radio" name="jenis" value={v} checked={b.jenis === v} onChange={set('jenis')} /><b>{t}</b><span className="kecil kelabu">{k}</span></label>
+          ))}
+        </fieldset>
+        {b.jenis === 'ebook' && <p className="kotak-catatan">Ebook akan dipaparkan dalam katalog sekarang. Pembelian dan bacaan ebook yang dilindungi akan dibuka dalam fasa seterusnya. Fail ebook belum perlu dimuat naik.</p>}
         <label>Tajuk buku<input required maxLength={200} value={b.tajuk} onChange={set('tajuk')} placeholder="cth. Hujan Lewat Petang" /></label>
         <label>Penulis<input required maxLength={120} value={b.penulis} onChange={set('penulis')} placeholder={profil?.nama} /></label>
         <div className="dua-lajur">
           <label>Kategori<select value={b.kategori} onChange={set('kategori')}>{KATEGORI.map((k) => <option key={k}>{k}</option>)}</select></label>
-          <label>Format<select value={b.format} onChange={set('format')}>{FORMAT.map((k) => <option key={k}>{k}</option>)}</select></label>
+          {b.jenis === 'fizikal' ? <label>Format<select value={b.format === 'Ebook' ? 'Kulit lembut' : b.format} onChange={set('format')}>{FORMAT.map((k) => <option key={k}>{k}</option>)}</select></label> : <label>Format<input value="Ebook" disabled /></label>}
         </div>
         <div className="dua-lajur">
           <label>Harga (RM)<input required inputMode="decimal" value={b.harga} onChange={set('harga')} placeholder="0.00" /></label>
-          <label>Stok<input inputMode="numeric" value={b.stok} onChange={set('stok')} placeholder="cth. 50" /></label>
+          {b.jenis === 'fizikal' ? <label>Stok<input inputMode="numeric" value={b.stok} onChange={set('stok')} placeholder="cth. 50" /></label> : <span />}
         </div>
         <div className="dua-lajur">
           <label>ISBN (pilihan)<input maxLength={20} value={b.isbn} onChange={set('isbn')} /></label>
           <label>Halaman (pilihan)<input inputMode="numeric" value={b.halaman} onChange={set('halaman')} /></label>
         </div>
         <label>Sinopsis<textarea rows={5} maxLength={4000} value={b.sinopsis} onChange={set('sinopsis')} placeholder="Ceritakan tentang buku ini…" /></label>
-        <label className="baris-semak kotak"><input type="checkbox" checked={b.pra_tempah} onChange={set('pra_tempah')} /><span><b>Pra-tempah</b><br /><span className="kecil kelabu">Buku belum dicetak</span></span></label>
-        {b.pra_tempah && <label>Tarikh mula hantar<input type="date" value={b.tarikh_hantar} onChange={set('tarikh_hantar')} /></label>}
+        {profil?.peranan === 'penerbit' && <label className="baris-semak kotak"><input type="checkbox" checked={b.pilihan_penerbit} onChange={set('pilihan_penerbit')} /><span><b>Pilihan penerbit</b><br /><span className="kecil kelabu">Tonjolkan buku ini dalam senarai “Pilihan penerbit” di Kedai</span></span></label>}
+        {b.jenis === 'fizikal' && <label className="baris-semak kotak"><input type="checkbox" checked={b.pra_tempah} onChange={set('pra_tempah')} /><span><b>Pra-tempah</b><br /><span className="kecil kelabu">Buku belum dicetak</span></span></label>}
+        {b.jenis === 'fizikal' && b.pra_tempah && <label>Tarikh mula hantar<input type="date" value={b.tarikh_hantar} onChange={set('tarikh_hantar')} /></label>}
         {id && <label className="baris-semak kotak"><input type="checkbox" checked={b.aktif} onChange={set('aktif')} /><span><b>Papar di kedai</b><br /><span className="kecil kelabu">Nyahtanda untuk menyorok buku ini sementara</span></span></label>}
         {!id && <label className="baris-semak"><input type="checkbox" checked={kongsi} onChange={(e) => setKongsi(e.target.checked)} />Kongsi juga sebagai post di suapan pengikut saya</label>}
         {ralat && <p className="ralat" role="alert">{ralat}</p>}

@@ -1,4 +1,4 @@
-import { Link, NavLink, useNavigate } from 'react-router-dom'
+import { Link, NavLink, useNavigate, useLocation } from 'react-router-dom'
 import Icon from './Icon'
 import { inisial, warnaDari } from '../lib/utils'
 import { useAuth } from '../lib/auth'
@@ -58,6 +58,8 @@ export function Loceng() {
 
 export function BottomNav() {
   const { profil } = useAuth()
+  const { pathname } = useLocation()
+  const ruangKarya = pathname.startsWith('/karya')
   const item = (to, ikon, label, extra) => (
     <NavLink to={to} end={to === '/'} className={({ isActive }) => 'nav-item' + (isActive ? ' aktif' : '')}>
       <span className="nav-ikon"><Icon name={ikon} size={23} />{extra}</span>
@@ -68,7 +70,9 @@ export function BottomNav() {
     <nav className="bottomnav" aria-label="Navigasi utama">
       {item('/', 'home', 'Utama')}
       {item('/kedai', 'store', 'Kedai')}
-      <Link to="/tulis" className="nav-cipta" aria-label="Cipta post"><Icon name="plus" size={26} stroke="#fff" width={2.4} /></Link>
+      {ruangKarya
+        ? <Link to="/karya?tab=tulis" className="nav-cipta nav-pensel" aria-label="Mula menulis"><Icon name="edit" size={24} stroke="#fff" width={2.2} /></Link>
+        : <Link to="/tulis" className="nav-cipta" aria-label="Cipta post"><Icon name="plus" size={26} stroke="#fff" width={2.4} /></Link>}
       {item('/karya', 'bookopen', 'Karya')}
       {item(profil ? `/u/${profil.username}` : '/log-masuk', 'user', 'Profil')}
     </nav>
