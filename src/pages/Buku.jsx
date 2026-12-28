@@ -19,6 +19,7 @@ export default function Buku() {
   const [disimpan, setDisimpan] = useState(false)
   const [akses, setAkses] = useState(false)
   const [beli, setBeli] = useState('')
+  const [sudahAda, setSudahAda] = useState(null)
 
   useEffect(() => {
     supabase.from('listings').select(LISTING_SELECT).eq('id', id).maybeSingle().then(async ({ data }) => {
@@ -41,6 +42,7 @@ export default function Buku() {
     if (!user) return
     supabase.from('listing_saves').select('listing_id').eq('user_id', user.id).eq('listing_id', id).maybeSingle().then(({ data }) => setDisimpan(!!data))
     supabase.from('ebook_access').select('listing_id').eq('user_id', user.id).eq('listing_id', id).maybeSingle().then(({ data }) => setAkses(!!data))
+    supabase.rpc('milik_karya_sama', { p_listing: id }).then(({ data }) => setSudahAda(data ?? null))
   }, [id, user?.id])
 
   async function togolSimpan() {
@@ -138,6 +140,13 @@ export default function Buku() {
       )}
       {(b.gambar ?? []).length > 0 && <section className="kad seksyen"><div className="pratonton-grid">{b.gambar.map((g, i) => <img key={i} src={g.url} alt={`Gambar ${i + 1}`} className="pratonton" />)}</div></section>}
 
+      {ebook && !akses && sudahAda && !milik && (
+        <div className="kotak-pendua seksyen-luar">
+          <b>Anda sudah memiliki karya ini</b>
+          <span className="kecil">Edisi lain karya yang sama daripada penjual ini sudah ada dalam Rak anda.</span>
+          <Link to={`/ebook/${sudahAda}`} className="btn btn-utama btn-kecil">Baca dari Rak</Link>
+        </div>
+      )}
       {beli === 'belum' && <p className="kotak-catatan seksyen-luar">Pembayaran dalam talian akan dibuka tidak lama lagi. Simpan ebook ini (ikon hati) dan cuba semula nanti.</p>}
       {milik && ebook && (
         <div className="input-bawah bar-beli">

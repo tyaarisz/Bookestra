@@ -22,6 +22,8 @@ export default function BorangBuku() {
   const [ralat, setRalat] = useState('')
   const [pdf, setPdf] = useState(null)
   const [maju, setMaju] = useState(null)
+  const [pendua, setPendua] = useState(null)
+  const [abaiPendua, setAbaiPendua] = useState(false)
   const kulitRef = useRef(); const gambarRef = useRef(); const pdfRef = useRef()
 
   useEffect(() => { statusPenjual(user?.id).then(setSt) }, [user?.id])
@@ -62,6 +64,11 @@ export default function BorangBuku() {
     if (!(harga >= 0)) return setRalat('Harga tidak sah.')
     if (b.jenis === 'ebook' && harga > 0 && harga < 1) return setRalat('Harga ebook berbayar minimum RM1.00.')
     if (b.jenis === 'ebook' && !pdf && !(id && b.ebook_status === 'sedia')) return setRalat('Sila pilih fail PDF ebook anda.')
+    // amaran pendua: buku sendiri dengan tajuk atau ISBN yang sama (termasuk yang dipadam)
+    if (!id && !abaiPendua) {
+      const { data: sama } = await supabase.rpc('semak_pendua', { p_tajuk: b.tajuk, p_isbn: b.isbn || null })
+      if (sama?.length) return setPendua(sama)
+    }
     setSibuk(true)
     const data = {
       jenis: b.jenis, pilihan_penerbit: profil?.peranan === 'penerbit' ? b.pilihan_penerbit : false,
@@ -95,6 +102,11 @@ export default function BorangBuku() {
     nav(`/kedai/buku/${res.data.id}`, { replace: true })
   }
 
+  async function pulihkan(bid) {
+    const { error } = await supabase.rpc('pulihkan_buku', { p_id: bid })
+    if (error) return alert(mesejRalat(error))
+    nav(`/jual/sunting/${bid}`, { replace: true })
+  }
   async function padam() {
     if (!confirm('Padam buku ini? Buku akan hilang daripada kedai anda. Tindakan ini tidak boleh diundur.')) return
     // ambil senarai fail halaman ebook dahulu, untuk dibersihkan dari storan jika buku dipadam sepenuhnya
@@ -175,6 +187,21 @@ export default function BorangBuku() {
         {b.jenis === 'fizikal' && b.pra_tempah && <label>Tarikh mula hantar<input type="date" value={b.tarikh_hantar} onChange={set('tarikh_hantar')} /></label>}
         {id && <label className="baris-semak kotak"><input type="checkbox" checked={b.aktif} onChange={set('aktif')} /><span><b>Papar di kedai</b><br /><span className="kecil kelabu">Nyahtanda untuk menyorok buku ini sementara</span></span></label>}
         {!id && <label className="baris-semak"><input type="checkbox" checked={kongsi} onChange={(e) => setKongsi(e.target.checked)} />Kongsi juga sebagai post di suapan pengikut saya</label>}
+        {pendua && (
+          <div className="kotak-pendua" role="alert">
+            <b>Anda sudah ada buku yang sama:</b>
+            {pendua.map((x) => (
+              <div key={x.id} className="baris">
+                <span className="flex1">“{x.tajuk}” · {x.jenis === 'ebook' ? 'Ebook' : 'Fizikal'} · {x.dipadam ? 'dipadam' : x.aktif ? 'di kedai' : 'disorok'}</span>
+                {x.dipadam
+                  ? <button type="button" className="btn btn-utama btn-kecil" onClick={() => pulihkan(x.id)}>Pulihkan</button>
+                  : <Link to={`/jual/sunting/${x.id}`} className="btn btn-utama btn-kecil">Sunting</Link>}
+              </div>
+            ))}
+            <p className="kecil kelabu">Memulihkan atau menyunting buku sedia ada mengekalkan pembeli, ulasan dan kiraan. Untuk edisi baharu, muat naik PDF baharu di borang sunting.</p>
+            <button type="button" className="btn btn-garis btn-kecil" onClick={() => { setAbaiPendua(true); setPendua(null) }}>Tetap cipta buku baharu</button>
+          </div>
+        )}
         {ralat && <p className="ralat" role="alert">{ralat}</p>}
         {id && <button type="button" className="pautan bahaya" onClick={padam}><Icon name="trash" size={16} />Padam buku ini</button>}
       </div>

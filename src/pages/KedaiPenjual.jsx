@@ -6,6 +6,7 @@ import { LISTING_SELECT, nomborWa } from '../lib/kedai'
 import Icon from '../components/Icon'
 import KadBuku from '../components/KadBuku'
 import { Avatar, Lencana, TopBar, Memuat, Kosong, Disahkan } from '../components/ui'
+import BukuDipadam from '../components/BukuDipadam'
 
 export default function KedaiPenjual() {
   const { username } = useParams()
@@ -22,7 +23,7 @@ export default function KedaiPenjual() {
     if (!s) return setD(null)
     setD({ p, s })
     setBorang({ nama_kedai: s.nama_kedai, telefon: s.telefon ?? '', penerangan: s.penerangan ?? '' })
-    const { data } = await supabase.from('listings').select(LISTING_SELECT).eq('seller_id', p.id).order('created_at', { ascending: false })
+    const { data } = await supabase.from('listings').select(LISTING_SELECT).eq('seller_id', p.id).is('dipadam_at', null).order('created_at', { ascending: false })
     setBuku(data ?? [])
   }
   useEffect(() => { muat() }, [username]) // eslint-disable-line
@@ -74,6 +75,7 @@ export default function KedaiPenjual() {
           ? <Kosong ikon="book" tajuk="Belum ada buku" teks={milik ? 'Tambah buku pertama anda untuk mula menjual.' : 'Kedai ini belum menyenaraikan buku.'}>{milik && <Link to="/jual/tambah" className="btn btn-utama">Tambah buku</Link>}</Kosong>
           : <div className="grid-buku">{buku.map((b) => <KadBuku key={b.id} buku={b} tunjukKedai={false} />)}</div>}
       </section>
+      {milik && <BukuDipadam />}
     </>
   )
 }
