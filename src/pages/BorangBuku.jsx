@@ -96,23 +96,16 @@ export default function BorangBuku() {
   }
 
   async function padam() {
-    if (!confirm('Padam buku ini dari kedai? Tindakan ini tidak boleh diundur.')) return
-    // ambil senarai fail halaman ebook dahulu, untuk dibersihkan dari storan selepas dipadam
+    if (!confirm('Padam buku ini? Buku akan hilang daripada kedai anda. Tindakan ini tidak boleh diundur.')) return
+    // ambil senarai fail halaman ebook dahulu, untuk dibersihkan dari storan jika buku dipadam sepenuhnya
     const { data: hal } = b.jenis === 'ebook' ? await supabase.from('ebook_pages').select('image_path').eq('listing_id', id) : { data: [] }
-    const { error } = await supabase.from('listings').delete().eq('id', id)
-    if (error) {
-      if (error.hint === 'sorok_sahaja') {
-        if (!confirm(error.message + '\n\nSorok buku ini daripada kedai sekarang?')) return
-        const r = await supabase.from('listings').update({ aktif: false }).eq('id', id)
-        if (r.error) return alert(mesejRalat(r.error))
-        setB((x) => ({ ...x, aktif: false }))
-        return alert('Buku disorok daripada kedai. Pembeli sedia ada masih boleh membacanya dari Rak mereka.')
-      }
-      return alert('Tidak berjaya memadam: ' + mesejRalat(error))
-    }
-    if (hal?.length) await supabase.storage.from('ebook-pages').remove(hal.map((x) => x.image_path))
+    const { data: hasil, error } = await supabase.rpc('padam_buku', { p_id: id })
+    if (error) return alert('Tidak berjaya memadam: ' + mesejRalat(error))
+    if (hasil === 'dipadam' && hal?.length) await supabase.storage.from('ebook-pages').remove(hal.map((x) => x.image_path))
+    if (hasil === 'disimpan') alert('Buku telah dipadam daripada kedai anda. Pembeli yang sudah memilikinya masih boleh membacanya dari Rak mereka.')
     nav('/kedai', { replace: true })
   }
+
 
   return (
     <form onSubmit={simpan}>

@@ -33,7 +33,7 @@ export default function Admin() {
       const { data } = await supabase.from('sellers').select(`*, profil:profiles!sellers_user_id_fkey(${AUTHOR_FIELDS})`).order('created_at', { ascending: false })
       setData(data ?? [])
     } else if (tab === 'buku') {
-      const { data } = await supabase.from('listings').select('id, tajuk, penulis, jenis, harga, kulit_url, pilihan_editor, aktif, bil_minat, bil_simpan, kedai:sellers!listings_seller_id_fkey(nama_kedai)').order('created_at', { ascending: false }).limit(200)
+      const { data } = await supabase.from('listings').select('id, tajuk, penulis, jenis, harga, kulit_url, pilihan_editor, aktif, dipadam_at, bil_minat, bil_simpan, kedai:sellers!listings_seller_id_fkey(nama_kedai)').order('created_at', { ascending: false }).limit(200)
       setData(data ?? [])
     } else {
       const { data } = await supabase.from('reports').select(`*, pelapor:profiles!reports_reporter_id_fkey(${AUTHOR_FIELDS}), post:posts(id, isi), komen:comments(id, isi, post_id), profil:profiles!reports_profile_id_fkey(username, nama)`).eq('status', 'baru').order('created_at', { ascending: false })
@@ -216,7 +216,7 @@ export default function Admin() {
           <p className="kecil kelabu">Tanda buku untuk dipaparkan dalam senarai <b>Pilihan editor</b> di Kedai.</p>
           {data.map((b) => (
             <div key={b.id} className="baris baris-bab">
-              <Link to={`/kedai/buku/${b.id}`} className="flex1 hitam"><b>{b.tajuk}</b><span className="kecil kelabu blok">{b.kedai?.nama_kedai} · {b.jenis === 'ebook' ? 'Ebook' : 'Fizikal'} · {b.bil_minat} minat · {b.bil_simpan} simpan{!b.aktif ? ' · disorok' : ''}</span></Link>
+              <Link to={`/kedai/buku/${b.id}`} className="flex1 hitam"><b>{b.tajuk}</b><span className="kecil kelabu blok">{b.kedai?.nama_kedai} · {b.jenis === 'ebook' ? 'Ebook' : 'Fizikal'} · {b.bil_minat} minat · {b.bil_simpan} simpan{b.dipadam_at ? ' · dipadam oleh penjual (disimpan untuk pembeli)' : !b.aktif ? ' · disorok' : ''}</span></Link>
               <button className={'btn btn-kecil ' + (b.pilihan_editor ? 'btn-utama' : 'btn-garis')} aria-pressed={b.pilihan_editor} onClick={() => togolEditor(b)}>{b.pilihan_editor ? '★ Pilihan editor' : 'Jadikan pilihan'}</button>
             </div>
           ))}

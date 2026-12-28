@@ -99,7 +99,8 @@ export default function Buku() {
       </>} />
       <div className="buku-kulit-besar"><Kulit buku={b} lebar={170} /></div>
       <div className="kad buku-info">
-        {!b.aktif && <span className="tag-pratempah tag-sorok statik">Disorok daripada kedai</span>}
+        {b.dipadam_at ? <span className="tag-pratempah tag-sorok statik">Dikeluarkan oleh penjual · masih dalam Rak anda</span>
+          : !b.aktif && <span className="tag-pratempah tag-sorok statik">Disorok daripada kedai</span>}
         {b.jenis === 'ebook' && <span className="tag-ebook statik">EBOOK</span>}
         {b.pra_tempah && <span className="tag-pratempah statik">PRA-TEMPAH{b.tarikh_hantar && ` · Hantar mulai ${new Date(b.tarikh_hantar).toLocaleDateString('ms-MY', { day: 'numeric', month: 'short', year: 'numeric' })}`}</span>}
         <h1 className="buku-tajuk">{b.tajuk}</h1>

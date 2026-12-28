@@ -32,7 +32,7 @@ export default function TermaPenjual() {
 
         <S no={4} tajuk="Akses berterusan pembeli ebook">
           <p>Pembeli ebook mendapat lesen peribadi untuk membaca ebook itu di dalam MyBookestra. Ebook tidak boleh dimuat turun.</p>
-          <p><b>Akses pembeli yang telah membeli atau mendapatkan ebook kekal walaupun anda menyorok buku itu daripada kedai, berhenti menjual, digantung, atau menutup akaun penjual anda.</b> Atas sebab ini, ebook yang telah dimiliki pembaca tidak boleh dipadam, hanya disorok daripada kedai. Lesen dalam Seksyen 3 berterusan setakat yang perlu untuk menyediakan akses ini.</p>
+          <p><b>Akses pembeli yang telah membeli atau mendapatkan ebook kekal walaupun anda memadam atau menyorok buku itu, berhenti menjual, digantung, atau menutup akaun penjual anda.</b> Apabila anda memadam ebook yang sudah dimiliki pembaca, ebook itu hilang daripada kedai dan panel anda, tetapi disimpan oleh kami supaya pembeli sedia ada masih boleh membacanya. Lesen dalam Seksyen 3 berterusan setakat yang perlu untuk menyediakan akses ini.</p>
         </S>
 
         <S no={5} tajuk="Harga, bayaran dan komisen">
