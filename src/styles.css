@@ -542,3 +542,33 @@ label.btn { cursor: pointer; }
 .editor-label { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding: 10px 16px 0; max-width: 720px; margin: 0 auto; width: 100%; box-sizing: border-box; }
 .editor-label input { width: 130px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; font: inherit; font-size: 14px; font-weight: 600; }
 .cip.cip-kecil { padding: 4px 10px; font-size: 12.5px; }
+
+/* ===== Pembaca karya: tema, panel tetapan, bab bersambung ===== */
+.baca-panel { position: sticky; top: 64px; z-index: 25; max-width: 640px; margin: 8px auto 0; }
+.bab-blok { padding-bottom: 8px; }
+.bab-blok .baca-komen { margin-top: 12px; }
+.bab-pemisah { display: flex; align-items: center; gap: 12px; margin: 36px 24px 8px; color: var(--accent); font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+.bab-pemisah::before, .bab-pemisah::after { content: ''; flex: 1; border-top: 1.5px dashed currentColor; opacity: .4; }
+.baca-sebelum { display: flex; justify-content: center; padding: 16px 16px 0; }
+.baca-memuat { padding: 32px 0; }
+.baca-hujung { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 32px 16px 24px; text-align: center; }
+.tema-contoh-terang { background: #fff; color: #1F1A14; }
+.tema-contoh-sepia { background: #F6EEDC; color: #3B2F1E; }
+.tema-contoh-gelap { background: #1B1C1A; color: #D9D6CE; }
+/* tema terang */
+.baca.tema-terang, .baca.tema-terang .baca-atas, .baca.tema-terang .baca-kemajuan { background: #fff; }
+/* tema sepia (asal) */
+.baca.tema-sepia, .baca.tema-sepia .baca-atas { background: #F8F1E3; }
+.baca.tema-sepia .baca-artikel { color: #3B2F1E; }
+/* tema gelap */
+.baca.tema-gelap, .baca.tema-gelap .baca-atas { background: #161715; color: #D9D6CE; }
+.baca.tema-gelap .baca-atas { border-color: #2C2D2A; }
+.baca.tema-gelap .baca-kemajuan { background: #2C2D2A; }
+.baca.tema-gelap .baca-artikel { color: #D9D6CE; }
+.baca.tema-gelap .baca-isi blockquote { color: #B8B4AA; }
+.baca.tema-gelap .baca-kotak, .baca.tema-gelap .baca-komen { background: #1F201E; border-color: #2C2D2A; color: #D9D6CE; }
+.baca.tema-gelap .komen-gelembung { background: #2A2B28; color: #D9D6CE; }
+.baca.tema-gelap .input-komen { background: #2A2B28; color: #D9D6CE; border-color: #3A3B37; }
+.baca.tema-gelap .btn-garis { background: #1F201E; color: #D9D6CE; border-color: #3A3B37; }
+.baca.tema-gelap .ikon-btn, .baca.tema-gelap .kelabu, .baca.tema-gelap .baca-tajuk-cerita { color: #D9D6CE; }
+.baca.tema-gelap .nama { color: #E7E4DC; }
