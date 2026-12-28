@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useParams, useNavigate, Navigate, Link } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../lib/auth'
-import { GENRE } from '../lib/karya'
+import { GENRE, labelBab, labelBabBaru } from '../lib/karya'
 import { muatNaikGambar, masaLalu } from '../lib/utils'
 import Icon from '../components/Icon'
 import Kulit from '../components/Kulit'
@@ -24,7 +24,7 @@ export default function StudioCerita() {
   useEffect(() => {
     if (baru || !user) return
     supabase.from('stories').select('*').eq('id', id).maybeSingle().then(({ data }) => setS(data ? { ...data, tags: (data.tags ?? []).join(', '), sinopsis: data.sinopsis ?? '', jadual: data.jadual ?? '' } : false))
-    supabase.from('chapters').select('id, no, tajuk, status, bil_perkataan, updated_at, bil_undi, bil_komen').eq('story_id', id).order('no').then(({ data }) => setBab(data ?? []))
+    supabase.from('chapters').select('id, no, tajuk, label, status, bil_perkataan, updated_at, bil_undi, bil_komen').eq('story_id', id).order('no').then(({ data }) => setBab(data ?? []))
   }, [id, user?.id]) // eslint-disable-line
 
   if (!user) return <Navigate to="/log-masuk" replace />
@@ -68,7 +68,7 @@ export default function StudioCerita() {
 
   async function babBaru() {
     const no = (bab.reduce((m, b) => Math.max(m, b.no), 0) || 0) + 1
-    const { data, error } = await supabase.from('chapters').insert({ story_id: id, no }).select('id').single()
+    const { data, error } = await supabase.from('chapters').insert({ story_id: id, no, label: labelBabBaru(bab) }).select('id').single()
     if (error) return alert('Tidak berjaya: ' + error.message)
     nav(`/tulis/cerita/${id}/bab/${data.id}`)
   }
@@ -118,7 +118,7 @@ export default function StudioCerita() {
           {bab.length === 0 && <p className="kecil kelabu">Belum ada bab.</p>}
           {bab.map((c) => (
             <Link key={c.id} to={`/tulis/cerita/${id}/bab/${c.id}`} className="baris-bab">
-              <span className="flex1"><span className="kecil kelabu blok">Bab {c.no} · {c.bil_perkataan.toLocaleString('ms-MY')} patah perkataan · {masaLalu(c.updated_at)}</span><b>{c.tajuk || 'Tanpa tajuk'}</b></span>
+              <span className="flex1"><span className="kecil kelabu blok">{labelBab(c)} · {c.bil_perkataan.toLocaleString('ms-MY')} patah perkataan · {masaLalu(c.updated_at)}</span><b>{c.tajuk || labelBab(c)}</b></span>
               {c.status === 'draf' ? <StatusCerita status="draf" /> : <span className="kecil kelabu">{c.bil_undi} undi · {c.bil_komen} komen</span>}
               <Icon name="edit" size={16} stroke="#5B6270" />
             </Link>

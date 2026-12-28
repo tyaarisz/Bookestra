@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, useCallback } from 'react'
 import { useParams, useNavigate, Navigate, Link } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../lib/auth'
-import { bersihkan, kiraPerkataan, teksKeHtml } from '../lib/karya'
+import { bersihkan, kiraPerkataan, teksKeHtml, labelBab, cadangLabel, labelBabBaru, JENIS_LABEL } from '../lib/karya'
 import Icon from '../components/Icon'
 import { Memuat, Kosong } from '../components/ui'
 
@@ -22,11 +22,13 @@ export default function EditorBab() {
   const [bab, setBab] = useState([])
   const [c, setC] = useState(null)
   const [tajuk, setTajuk] = useState('')
+  const [label, setLabel] = useState('')
   const [kata, setKata] = useState(0)
   const [status, setStatus] = useState('tersimpan') // tersimpan | berubah | menyimpan | ralat
   const isiRef = useRef()
   const pemasa = useRef()
   const kotor = useRef(false)
+  const nilai = useRef({ tajuk: '', label: '' }) // nilai terkini untuk simpan automatik (elak nilai lama)
 
   useEffect(() => {
     if (!user) return
@@ -34,11 +36,13 @@ export default function EditorBab() {
       const [{ data: st }, { data: ch }, { data: semua }] = await Promise.all([
         supabase.from('stories').select('id, tajuk, status, author_id').eq('id', id).maybeSingle(),
         supabase.from('chapters').select('*').eq('id', babId).maybeSingle(),
-        supabase.from('chapters').select('id, no, status').eq('story_id', id).order('no'),
+        supabase.from('chapters').select('id, no, status, label').eq('story_id', id).order('no'),
       ])
       setS(st ?? false); setC(ch ?? false); setBab(semua ?? [])
       if (ch) {
         setTajuk(ch.tajuk)
+        setLabel(ch.label ?? '')
+        nilai.current = { tajuk: ch.tajuk ?? '', label: ch.label ?? '' }
         setKata(ch.bil_perkataan)
       }
     })()
@@ -54,12 +58,12 @@ export default function EditorBab() {
     clearTimeout(pemasa.current)
     setStatus('menyimpan')
     const isi = bersihkan(isiRef.current?.innerHTML ?? '')
-    const { error } = await supabase.from('chapters').update({ tajuk: tajuk.trim(), isi, ...tambahan }).eq('id', c.id)
+    const { error } = await supabase.from('chapters').update({ tajuk: nilai.current.tajuk.trim(), label: nilai.current.label.trim() || null, isi, ...tambahan }).eq('id', c.id)
     if (error) { setStatus('ralat'); return false }
     kotor.current = false
     setStatus('tersimpan')
     return true
-  }, [c, tajuk])
+  }, [c])
 
   // simpan automatik 1.5 saat selepas berhenti menaip
   const ubah = useCallback(() => {
@@ -115,34 +119,44 @@ export default function EditorBab() {
     nav(`/cerita/${id}/bab/${c.no}`)
   }
 
+  function tukarLabel(v) {
+    setLabel(v); nilai.current.label = v
+    kotor.current = true; setStatus('berubah')
+    clearTimeout(pemasa.current); pemasa.current = setTimeout(() => simpan(), 1200)
+  }
   async function babBaru() {
     if (kotor.current) await simpan()
     const no = bab.reduce((m, b) => Math.max(m, b.no), 0) + 1
-    const { data } = await supabase.from('chapters').insert({ story_id: id, no }).select('id').single()
+    const { data } = await supabase.from('chapters').insert({ story_id: id, no, label: labelBabBaru(bab) }).select('id').single()
     if (data) nav(`/tulis/cerita/${id}/bab/${data.id}`)
   }
 
-  const label = { tersimpan: c.status === 'terbit' ? 'Disimpan' : 'Draf disimpan', berubah: 'Belum disimpan', menyimpan: 'Menyimpan…', ralat: 'Gagal disimpan — cuba lagi' }[status]
+  const labelStatus = { tersimpan: c.status === 'terbit' ? 'Disimpan' : 'Draf disimpan', berubah: 'Belum disimpan', menyimpan: 'Menyimpan…', ralat: 'Gagal disimpan — cuba lagi' }[status]
   return (
     <div className="editor">
       <header className="topbar">
         <button className="ikon-btn" aria-label="Kembali ke butiran karya" onClick={() => pergi(`/tulis/cerita/${id}`)}><Icon name="back" size={24} width={2.2} /></button>
         <div className="flex1"><div className="editor-tajuk-cerita">{s.tajuk}</div>
-          <div className={'kecil ' + (status === 'ralat' ? 'ralat' : 'hijau')} role="status">{status === 'tersimpan' && <Icon name="check" size={12} stroke="#556B2F" width={2.6} />} {label}</div></div>
+          <div className={'kecil ' + (status === 'ralat' ? 'ralat' : 'hijau')} role="status">{status === 'tersimpan' && <Icon name="check" size={12} stroke="#556B2F" width={2.6} />} {labelStatus}</div></div>
         {c.status === 'terbit' && <Link to={`/cerita/${id}/bab/${c.no}`} className="btn btn-garis btn-kecil">Lihat</Link>}
         <button className="btn btn-utama btn-kecil" onClick={terbit}>{c.status === 'terbit' ? 'Kemas kini' : 'Terbitkan'}</button>
       </header>
       <div className="cip-baris editor-bab">
         {bab.map((b) => (
           <button key={b.id} className={'cip' + (b.id === c.id ? ' aktif' : '')} onClick={() => b.id !== c.id && pergi(`/tulis/cerita/${id}/bab/${b.id}`)}>
-            Bab {b.no}{b.status === 'draf' ? ' · draf' : ''}
+            {b.id === c.id ? (label.trim() || `Bab ${b.no}`) : labelBab(b)}{b.status === 'draf' ? ' · draf' : ''}
           </button>
         ))}
         <button className="cip cip-tambah" aria-label="Bab baru" onClick={babBaru}><Icon name="plus" size={16} /></button>
       </div>
+      <div className="editor-label" role="group" aria-label="Label bab">
+        <label htmlFor="label-bab" className="kecil kelabu">Label</label>
+        <input id="label-bab" value={label} maxLength={30} placeholder={`Bab ${c.no}`} onChange={(e) => tukarLabel(e.target.value)} />
+        {JENIS_LABEL.map((j) => <button key={j} type="button" className={'cip cip-kecil' + (label.toLowerCase().startsWith(j.toLowerCase()) ? ' aktif' : '')} onClick={() => tukarLabel(cadangLabel(bab.map((b) => (b.id === c.id ? { ...b, label } : b)), j, c.id))}>{j}</button>)}
+      </div>
       <div className="editor-kertas">
         <label className="sr" htmlFor="tajuk-bab">Tajuk bab</label>
-        <input id="tajuk-bab" className="editor-tajuk" value={tajuk} maxLength={150} placeholder={`Tajuk Bab ${c.no}`} onChange={(e) => { setTajuk(e.target.value); kotor.current = true; setStatus('berubah'); clearTimeout(pemasa.current); pemasa.current = setTimeout(() => simpan(), 1500) }} />
+        <input id="tajuk-bab" className="editor-tajuk" value={tajuk} maxLength={150} placeholder={label.trim() ? `Tajuk ${label.trim()} (pilihan)` : `Tajuk Bab ${c.no}`} onChange={(e) => { setTajuk(e.target.value); nilai.current.tajuk = e.target.value; kotor.current = true; setStatus('berubah'); clearTimeout(pemasa.current); pemasa.current = setTimeout(() => simpan(), 1500) }} />
         <div ref={isiRef} className="editor-isi" contentEditable suppressContentEditableWarning role="textbox" aria-multiline="true" aria-label="Isi bab"
           data-kosong="Mula menulis di sini…" onInput={ubah} onPaste={tampal} onBlur={() => kotor.current && simpan()} />
       </div>

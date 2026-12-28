@@ -39,3 +39,24 @@ export function kiraPerkataan(html) {
 export function teksKeHtml(teks) {
   return teks.split(/\n{2,}/).map((p) => `<p>${p.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/\n/g, '<br>')}</p>`).join('')
 }
+
+// Label bab yang dipaparkan: label penulis (cth. "Prolog 1", "Epilog") atau "Bab N" secara automatik
+export const JENIS_LABEL = ['Prolog', 'Bab', 'Interlud', 'Epilog']
+export function labelBab(c) {
+  return (c?.label && c.label.trim()) || `Bab ${c?.no ?? ''}`.trim()
+}
+// Cadangkan label seterusnya bagi sesuatu jenis, cth. ada "Bab 1","Bab 2" -> "Bab 3"; Epilog pertama -> "Epilog"
+export function cadangLabel(semua, jenis, kecualiId = null) {
+  const re = new RegExp(`^${jenis}(?:\\s+(\\d+))?$`, 'i')
+  const nombor = semua.filter((b) => b.id !== kecualiId).map((b) => labelBab(b).match(re)).filter(Boolean).map((m) => Number(m[1] || 1))
+  if (jenis === 'Epilog' && !nombor.length) return 'Epilog'
+  return `${jenis} ${nombor.length ? Math.max(...nombor) + 1 : 1}`
+}
+// Label untuk bab baharu: teruskan corak label bab terakhir jika penulis guna label sendiri
+export function labelBabBaru(semua) {
+  if (!semua.some((b) => b.label)) return null
+  const akhir = semua[semua.length - 1]
+  const m = labelBab(akhir).match(/^(.*?)\s*(\d+)$/)
+  if (m) return `${m[1] || 'Bab'} ${Number(m[2]) + 1}`.trim()
+  return cadangLabel(semua, 'Bab')
+}

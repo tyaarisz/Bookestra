@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useParams, Link, useNavigate } from 'react-router-dom'
 import { supabase, AUTHOR_FIELDS } from '../lib/supabase'
 import { useAuth } from '../lib/auth'
-import { bersihkan } from '../lib/karya'
+import { bersihkan, labelBab } from '../lib/karya'
 import { masaLalu } from '../lib/utils'
 import Icon from '../components/Icon'
 import { Avatar, Memuat, Kosong } from '../components/ui'
@@ -23,6 +23,7 @@ export default function Baca() {
   const [teks, setTeks] = useState('')
   const [saiz, setSaiz] = useState(bacaSaiz)
   const [maju, setMaju] = useState(0)
+  const [senarai, setSenarai] = useState([])
   const artikel = useRef()
 
   useEffect(() => {
@@ -33,8 +34,9 @@ export default function Baca() {
       if (!st) return
       const { data: ch } = await supabase.from('chapters').select('*').eq('story_id', id).eq('no', Number(no)).maybeSingle()
       setC(ch ?? null)
-      const { count } = await supabase.from('chapters').select('id', { count: 'exact', head: true }).eq('story_id', id).eq('status', 'terbit')
-      setJumlah(count ?? 0)
+      const { data: senarai } = await supabase.from('chapters').select('no, label').eq('story_id', id).eq('status', 'terbit').order('no')
+      const count = senarai?.length ?? 0
+      setJumlah(count); setSenarai(senarai ?? [])
       if (!ch) return
       setKiraUndi(ch.bil_undi)
       muatKomen(ch.id)
@@ -104,19 +106,24 @@ export default function Baca() {
 
   const n = Number(no)
   const milik = user?.id === s.author_id
+  // bab sebelum/seterusnya ikut susunan bab yang diterbitkan (melangkau draf)
+  const kedudukan = senarai.findIndex((x) => x.no === n)
+  const sebelum = kedudukan > 0 ? senarai[kedudukan - 1] : null
+  const seterusnya = kedudukan >= 0 && kedudukan < senarai.length - 1 ? senarai[kedudukan + 1] : null
+  const label = labelBab(c)
   return (
     <div className="baca">
       <header className="baca-atas">
         <Link to={`/cerita/${id}`} className="ikon-btn" aria-label="Kembali ke cerita"><Icon name="back" size={22} width={2.2} /></Link>
-        <div className="flex1"><div className="baca-tajuk-cerita">{s.tajuk}</div><div className="kecil kelabu">Bab {n} daripada {jumlah}{c.status === 'draf' && ' · DRAF'}</div></div>
+        <div className="flex1"><div className="baca-tajuk-cerita">{s.tajuk}</div><div className="kecil kelabu">{label}{kedudukan >= 0 ? ` · ${kedudukan + 1}/${jumlah}` : ''}{c.status === 'draf' && ' · DRAF'}</div></div>
         {milik && <Link to={`/tulis/cerita/${id}/bab/${c.id}`} className="btn btn-garis btn-kecil">Sunting</Link>}
         <Link to={`/cerita/${id}`} className="ikon-btn" aria-label="Senarai bab"><Icon name="list" size={20} /></Link>
         <button className="ikon-btn aa" aria-label={`Saiz tulisan ${saiz}`} onClick={tukarSaiz}>Aa</button>
       </header>
       <div className="baca-kemajuan" aria-hidden="true"><span style={{ width: `${maju}%` }} /></div>
       <article ref={artikel} className="baca-artikel" style={{ fontSize: saiz }}>
-        <div className="baca-label">BAB {n}</div>
-        <h1>{c.tajuk || `Bab ${n}`}</h1>
+        {c.tajuk && c.tajuk.trim().toLowerCase() !== label.toLowerCase() && <div className="baca-label">{label.toUpperCase()}</div>}
+        <h1>{c.tajuk || label}</h1>
         <div className="baca-isi" dangerouslySetInnerHTML={{ __html: bersihkan(c.isi) }} />
         <div className="baca-tamat" aria-hidden="true">• • •</div>
       </article>
@@ -134,9 +141,9 @@ export default function Baca() {
       )}
 
       <div className="baris baca-nav">
-        {n > 1 ? <Link to={`/cerita/${id}/bab/${n - 1}`} className="btn btn-garis flex1"><Icon name="back" size={18} />Bab {n - 1}</Link> : <span className="flex1" />}
-        {n < jumlah
-          ? <Link to={`/cerita/${id}/bab/${n + 1}`} className="btn btn-utama flex1">Bab {n + 1}<Icon name="chev" size={18} stroke="#fff" /></Link>
+        {sebelum ? <Link to={`/cerita/${id}/bab/${sebelum.no}`} className="btn btn-garis flex1"><Icon name="back" size={18} />{labelBab(sebelum)}</Link> : <span className="flex1" />}
+        {seterusnya
+          ? <Link to={`/cerita/${id}/bab/${seterusnya.no}`} className="btn btn-utama flex1">{labelBab(seterusnya)}<Icon name="chev" size={18} stroke="#fff" /></Link>
           : <Link to={`/u/${s.author?.username}`} className="btn btn-utama flex1">{s.status === 'tamat' ? 'Tamat · Lihat penulis' : 'Ikuti penulis'}</Link>}
       </div>
 

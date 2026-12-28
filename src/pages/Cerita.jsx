@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useParams, Link, useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../lib/auth'
-import { STORY_SELECT } from '../lib/karya'
+import { STORY_SELECT, labelBab } from '../lib/karya'
 import Icon from '../components/Icon'
 import Kulit from '../components/Kulit'
 import { StatusCerita, Statistik } from '../components/KadCerita'
@@ -21,7 +21,7 @@ export default function Cerita() {
       const { data } = await supabase.from('stories').select(STORY_SELECT).eq('id', id).maybeSingle()
       setS(data ?? null)
       if (!data) return
-      const { data: c } = await supabase.from('chapters').select('id, no, tajuk, status, terbit_at, bil_perkataan').eq('story_id', id).order('no')
+      const { data: c } = await supabase.from('chapters').select('id, no, tajuk, label, status, terbit_at, bil_perkataan').eq('story_id', id).order('no')
       setBab(c ?? [])
       if (user) {
         const { data: l } = await supabase.from('library').select('*').eq('user_id', user.id).eq('story_id', id).maybeSingle()
@@ -83,7 +83,7 @@ export default function Cerita() {
         <div>
           {(milik ? bab : terbit).map((c) => (
             <Link key={c.id} to={c.status === 'terbit' ? `/cerita/${s.id}/bab/${c.no}` : `/tulis/cerita/${s.id}/bab/${c.id}`} className="baris-bab">
-              <span className="flex1"><span className="kecil kelabu blok">Bab {c.no}</span><b>{c.tajuk || 'Tanpa tajuk'}</b></span>
+              <span className="flex1">{c.tajuk && c.tajuk.trim().toLowerCase() !== labelBab(c).toLowerCase() && <span className="kecil kelabu blok">{labelBab(c)}</span>}<b>{c.tajuk || labelBab(c)}</b></span>
               {c.status === 'draf'
                 ? <span className="status-cerita status-draf">Draf</span>
                 : <span className={'kecil ' + (babBaharu?.id === c.id && Date.now() - new Date(c.terbit_at) < 7 * 864e5 ? 'tebal hijau' : 'kelabu')}>
