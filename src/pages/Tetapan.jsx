@@ -5,6 +5,7 @@ import { useAuth } from '../lib/auth'
 import { muatNaikGambar, mesejRalat } from '../lib/utils'
 import Icon from '../components/Icon'
 import { Avatar, TopBar, Memuat, Disahkan } from '../components/ui'
+import TutupAkaun from '../components/TutupAkaun'
 
 export default function Tetapan() {
   const { user, profil, muatProfil } = useAuth()
@@ -63,6 +64,7 @@ export default function Tetapan() {
   }
 
   return (
+    <>
     <form onSubmit={simpan}>
       <TopBar tajuk="Sunting profil" kembali kanan={<button className="btn btn-utama btn-kecil" disabled={sibuk}>{sibuk ? 'Menyimpan…' : 'Simpan'}</button>} />
       <div className="cover" style={b.cover_url ? { backgroundImage: `url(${b.cover_url})` } : undefined}>
@@ -105,5 +107,7 @@ export default function Tetapan() {
         {ralat && <p className="ralat" role="alert">{ralat}</p>}
       </div>
     </form>
+    <TutupAkaun user={user} profil={profil} />
+    </>
   )
 }

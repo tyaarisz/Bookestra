@@ -10,7 +10,7 @@ import { STORY_SELECT } from '../lib/karya'
 import KadCerita, { StatusCerita } from '../components/KadCerita'
 import PostCard from '../components/PostCard'
 import Icon from '../components/Icon'
-import { Avatar, Lencana, Disahkan, Memuat, Kosong} from '../components/ui'
+import { Avatar, Lencana, Disahkan, Memuat, Kosong, TopBar } from '../components/ui'
 
 const TAB = [['post', 'Post'], ['karya', 'Karya'], ['ulasan', 'Ulasan'], ['disimpan', 'Disimpan']]
 
@@ -83,6 +83,7 @@ export default function Profil() {
 
   if (p === undefined) return <Memuat />
   if (p === null) return <Kosong ikon="user" tajuk="Pengguna tidak ditemui" teks={`Tiada akaun bernama @${username}.`}><Link to="/" className="btn btn-utama">Ke laman utama</Link></Kosong>
+  if (p.ditutup_at) return <><TopBar tajuk="" kembali /><Kosong ikon="user" tajuk="Akaun ini telah ditutup" teks="Pemilik akaun ini telah menutup akaun MyBookestra mereka."><Link to="/" className="btn btn-utama">Ke laman utama</Link></Kosong></>
 
   return (
     <>

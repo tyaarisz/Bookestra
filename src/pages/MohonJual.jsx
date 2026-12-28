@@ -4,6 +4,7 @@ import { supabase } from '../lib/supabase'
 import { useAuth } from '../lib/auth'
 import { statusPenjual, nomborWa } from '../lib/kedai'
 import { masaLalu } from '../lib/utils'
+import { TERMA_PENJUAL_VERSI } from '../lib/terma'
 import Icon from '../components/Icon'
 import { TopBar, Memuat } from '../components/ui'
 
@@ -29,7 +30,7 @@ export default function MohonJual() {
     setSibuk(true)
     const { error } = await supabase.from('seller_applications').insert({
       user_id: user.id, jenis: b.jenis, nama_kedai: b.nama_kedai.trim(), ssm: b.ssm.trim() || null,
-      buku_dijual: b.buku_dijual.trim(), telefon: b.telefon.trim(),
+      buku_dijual: b.buku_dijual.trim(), telefon: b.telefon.trim(), terma_versi: TERMA_PENJUAL_VERSI,
     })
     setSibuk(false)
     if (error) return setRalat(error.message.includes('satu_menunggu') ? 'Anda sudah ada permohonan yang sedang disemak.' : 'Permohonan gagal dihantar: ' + error.message)
@@ -79,7 +80,7 @@ export default function MohonJual() {
         <label><span>No. pendaftaran SSM{b.jenis === 'penulis' && <span className="kelabu"> (pilihan)</span>}</span><input maxLength={40} required={b.jenis === 'penerbit'} value={b.ssm} onChange={set('ssm')} placeholder="cth. 202401012345" /></label>
         <label>Buku yang akan dijual<textarea required minLength={3} maxLength={1000} rows={3} value={b.buku_dijual} onChange={set('buku_dijual')} placeholder="Tajuk, ISBN atau pautan ke buku anda" /></label>
         <label>Telefon / WhatsApp perniagaan<input required inputMode="tel" maxLength={20} value={b.telefon} onChange={set('telefon')} placeholder="012-345 6789" /><span className="kecil kelabu">Dipaparkan kepada pembeli hanya selepas diluluskan.</span></label>
-        <label className="baris-semak"><input type="checkbox" checked={b.setuju} onChange={set('setuju')} />Saya mengesahkan maklumat ini benar dan bersetuju dengan Terma Penjual MyBookestra.</label>
+        <label className="baris-semak"><input type="checkbox" checked={b.setuju} onChange={set('setuju')} /><span>Saya mengesahkan maklumat ini benar dan bersetuju dengan <Link to="/terma/penjual" target="_blank" rel="noopener">Terma Penjual MyBookestra</Link>, termasuk bahawa pembeli ebook kekal boleh membaca ebook yang mereka beli.</span></label>
         {ralat && <p className="ralat" role="alert">{ralat}</p>}
         <button className="btn btn-utama btn-penuh btn-besar" disabled={sibuk}>{sibuk ? 'Menghantar…' : 'Hantar permohonan'}</button>
       </div>

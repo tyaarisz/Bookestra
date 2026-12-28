@@ -524,3 +524,14 @@ label.btn { cursor: pointer; }
 .aff-buku { gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
 .aff-buku:first-of-type { border-top: 0; }
 .aff-buku .lajur { gap: 2px; text-decoration: none; }
+
+/* ===== Fasa 7: terma & tutup akaun ===== */
+.terma h1 { font-size: 21px; margin: 0 0 2px; }
+.terma p { line-height: 1.65; margin: 0 0 10px; font-size: 14.5px; }
+.terma-seksyen { margin-top: 18px; }
+.terma-seksyen h2 { font-size: 15.5px; margin: 0 0 6px; }
+.zon-bahaya { border: 1px solid #F5C9C9; margin: 12px; }
+.zon-bahaya h2 { margin: 0 0 6px; font-size: 15.5px; color: var(--danger); }
+.senarai-kesan { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 5px; line-height: 1.5; }
+.btn-bahaya { background: var(--danger); color: #fff; border: 0; }
+.btn-bahaya:disabled { opacity: .45; }
