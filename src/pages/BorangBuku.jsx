@@ -9,7 +9,7 @@ import Icon from '../components/Icon'
 import Kulit from '../components/Kulit'
 import { TopBar, Memuat, Kosong } from '../components/ui'
 
-const KOSONG = { jenis: 'fizikal', pilihan_penerbit: false, tajuk: '', penulis: '', kategori: 'Novel', format: 'Kulit lembut', harga: '', stok: '', sinopsis: '', isbn: '', halaman: '', pra_tempah: false, tarikh_hantar: '', aktif: true, kulit_url: null, gambar: [] }
+const KOSONG = { jenis: 'fizikal', pilihan_penerbit: false, tajuk: '', penulis: '', kategori: 'Novel', format: 'Kulit lembut', harga: '', stok: '', sinopsis: '', isbn: '', halaman: '', pra_tempah: false, tarikh_hantar: '', aktif: true, kulit_url: null, gambar: [], komisen_affiliate: '' }
 
 export default function BorangBuku() {
   const { id } = useParams()
@@ -27,7 +27,7 @@ export default function BorangBuku() {
   useEffect(() => { statusPenjual(user?.id).then(setSt) }, [user?.id])
   useEffect(() => {
     if (!id) return
-    supabase.from('listings').select('*').eq('id', id).maybeSingle().then(({ data }) => setB(data ? { ...data, harga: String(data.harga), stok: String(data.stok), halaman: data.halaman ?? '', isbn: data.isbn ?? '', sinopsis: data.sinopsis ?? '', tarikh_hantar: data.tarikh_hantar ?? '' } : false))
+    supabase.from('listings').select('*').eq('id', id).maybeSingle().then(({ data }) => setB(data ? { ...data, harga: String(data.harga), stok: String(data.stok), halaman: data.halaman ?? '', isbn: data.isbn ?? '', sinopsis: data.sinopsis ?? '', tarikh_hantar: data.tarikh_hantar ?? '', komisen_affiliate: data.komisen_affiliate ?? '' } : false))
   }, [id])
 
   if (!user) return <Navigate to="/log-masuk" replace />
@@ -69,6 +69,7 @@ export default function BorangBuku() {
       stok: parseInt(b.stok || '0', 10), sinopsis: b.sinopsis.trim() || null, isbn: b.isbn.trim() || null,
       halaman: b.halaman ? parseInt(b.halaman, 10) : null, pra_tempah: b.pra_tempah,
       tarikh_hantar: b.jenis === 'fizikal' && b.pra_tempah && b.tarikh_hantar ? b.tarikh_hantar : null, aktif: b.aktif, kulit_url: b.kulit_url, gambar: b.gambar,
+      komisen_affiliate: st?.penjual?.affiliate_aktif && b.jenis === 'ebook' && harga > 0 && b.komisen_affiliate !== '' ? Number(b.komisen_affiliate) : null,
     }
     const res = id
       ? await supabase.from('listings').update(data).eq('id', id).select('id').single()
@@ -155,6 +156,15 @@ export default function BorangBuku() {
           <label>Halaman (pilihan)<input inputMode="numeric" value={b.halaman} onChange={set('halaman')} /></label>
         </div>
         <label>Sinopsis<textarea rows={5} maxLength={4000} value={b.sinopsis} onChange={set('sinopsis')} placeholder="Ceritakan tentang buku ini…" /></label>
+        {st?.penjual?.affiliate_aktif && b.jenis === 'ebook' && (
+          <label className="medan">Komisen affiliate
+            <select value={b.komisen_affiliate} onChange={set('komisen_affiliate')}>
+              <option value="">Tiada komisen</option>
+              {[5, 10, 15, 20, 25, 30].map((k) => <option key={k} value={k}>{k}% daripada harga{Number(b.harga) > 0 ? ` (≈ RM${((Number(b.harga) * k) / 100).toFixed(2)} sejualan)` : ''}</option>)}
+            </select>
+            <span className="kecil kelabu">Dibayar kepada pengguna yang membawa pembeli melalui pautan mereka, diambil daripada bahagian anda. Buku dengan komisen dipaparkan di tab Affiliate.</span>
+          </label>
+        )}
         {profil?.peranan === 'penerbit' && <label className="baris-semak kotak"><input type="checkbox" checked={b.pilihan_penerbit} onChange={set('pilihan_penerbit')} /><span><b>Pilihan penerbit</b><br /><span className="kecil kelabu">Tonjolkan buku ini dalam senarai “Pilihan penerbit” di Kedai</span></span></label>}
         {b.jenis === 'fizikal' && <label className="baris-semak kotak"><input type="checkbox" checked={b.pra_tempah} onChange={set('pra_tempah')} /><span><b>Pra-tempah</b><br /><span className="kecil kelabu">Buku belum dicetak</span></span></label>}
         {b.jenis === 'fizikal' && b.pra_tempah && <label>Tarikh mula hantar<input type="date" value={b.tarikh_hantar} onChange={set('tarikh_hantar')} /></label>}

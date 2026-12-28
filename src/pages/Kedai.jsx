@@ -7,6 +7,7 @@ import Icon from '../components/Icon'
 import Kulit from '../components/Kulit'
 import KadBuku from '../components/KadBuku'
 import { Avatar, Lencana, Memuat, Kosong, Loceng } from '../components/ui'
+import KedaiAffiliate from './KedaiAffiliate'
 
 const TAB = [['teroka', 'Teroka'], ['fizikal', 'Buku Fizikal'], ['ebook', 'Ebook'], ['affiliate', 'Affiliate']]
 const aktifSahaja = (d) => (d ?? []).filter((b) => b.kedai?.aktif)
@@ -204,7 +205,7 @@ function Katalog({ jenis }) {
 }
 
 export default function Kedai() {
-  const { user } = useAuth()
+  const { user, profil } = useAuth()
   const [qs, setQs] = useSearchParams()
   const tab = TAB.some(([v]) => v === qs.get('tab')) ? qs.get('tab') : 'teroka'
   const [saya, setSaya] = useState(null)
@@ -223,7 +224,7 @@ export default function Kedai() {
       {tab === 'teroka' && <Teroka user={user} saya={saya} />}
       {tab === 'fizikal' && <Katalog key="f" jenis="fizikal" />}
       {tab === 'ebook' && <Katalog key="e" jenis="ebook" />}
-      {tab === 'affiliate' && <Kosong ikon="megaphone" tajuk="Affiliate — akan datang" teks="Program affiliate MyBookestra sedang disusun. Nantikan!" />}
+      {tab === 'affiliate' && <KedaiAffiliate user={user} saya={saya} profil={profil} />}
     </>
   )
 }

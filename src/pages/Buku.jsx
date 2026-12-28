@@ -1,16 +1,19 @@
 import { useEffect, useState } from 'react'
-import { useParams, Link, useNavigate } from 'react-router-dom'
+import { useParams, Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../lib/auth'
 import { LISTING_SELECT, rm, pautanWa } from '../lib/kedai'
+import { terimaRef, ambilRef, pautanAffiliate } from '../lib/affiliate'
 import Icon from '../components/Icon'
 import Kulit from '../components/Kulit'
 import { Avatar, TopBar, Memuat, Kosong, Bintang } from '../components/ui'
 
 export default function Buku() {
   const { id } = useParams()
-  const { user } = useAuth()
+  const { user, profil } = useAuth()
   const nav = useNavigate()
+  const [qs] = useSearchParams()
+  const [disalin, setDisalin] = useState(false)
   const [b, setB] = useState(undefined)
   const [ulasan, setUlasan] = useState({ purata: 0, bil: 0 })
   const [disimpan, setDisimpan] = useState(false)
@@ -27,6 +30,12 @@ export default function Buku() {
       }
     })
   }, [id])
+
+  // pautan affiliate: rekod klik sekali, simpan rujukan 30 hari
+  useEffect(() => {
+    const ref = qs.get('ref')
+    if (ref) terimaRef(id, ref.toLowerCase())
+  }, [id]) // eslint-disable-line
 
   useEffect(() => {
     if (!user) return
@@ -52,7 +61,7 @@ export default function Buku() {
       return nav(`/ebook/${id}`)
     }
     rekodMinat()
-    const { data, error } = await supabase.functions.invoke('cipta-bil', { body: { listing_id: id } })
+    const { data, error } = await supabase.functions.invoke('cipta-bil', { body: { listing_id: id, ref: ambilRef(id) } })
     if (data?.sudah_ada) return nav(`/ebook/${id}`)
     if (data?.url) { location.href = data.url; return }
     let kod = data?.kod, mesej = data?.ralat
@@ -71,6 +80,14 @@ export default function Buku() {
   const wa = pautanWa(b.kedai?.telefon, b)
   const salin = () => { navigator.clipboard?.writeText(location.href); alert('Pautan buku disalin.') }
   const ebook = b.jenis === 'ebook'
+  const komisen = b.kedai?.affiliate_aktif && b.komisen_affiliate && Number(b.harga) > 0 && ebook ? b.komisen_affiliate : null
+  async function kongsiAffiliate() {
+    if (!user) return nav('/log-masuk')
+    const url = pautanAffiliate(b.id, profil.username)
+    if (navigator.share) { try { await navigator.share({ title: b.tajuk, text: `${b.tajuk} oleh ${b.penulis} di MyBookestra`, url }); return } catch { /* batal */ } }
+    await navigator.clipboard?.writeText(url)
+    setDisalin(true); setTimeout(() => setDisalin(false), 2500)
+  }
   const spek = [['Kategori', b.kategori], ['Format', b.format], b.halaman && ['Halaman', b.halaman], ['Bahasa', 'Bahasa Melayu'], b.isbn && ['ISBN', b.isbn], !ebook && ['Stok', b.pra_tempah ? 'Pra-tempah' : b.stok > 0 ? `Tersedia (${b.stok})` : 'Habis']].filter(Boolean)
 
   return (
@@ -89,6 +106,14 @@ export default function Buku() {
         <div className="kelabu">oleh <b className="hitam">{b.penulis}</b></div>
         {ulasan.bil > 0 && <div className="baris kecil"><Bintang nilai={Math.round(ulasan.purata)} saiz={15} /><b>{ulasan.purata.toFixed(1)}</b><span className="kelabu">· {ulasan.bil} ulasan komuniti</span></div>}
         <div className="harga harga-besar">{rm(b.harga)}</div>
+        {komisen && !milik && (
+          <div className="kotak-affiliate">
+            <span className="ikon-bulat kecil-ikon"><Icon name="megaphone" size={17} stroke="#556B2F" /></span>
+            <div className="flex1 kecil"><b className="hitam">Kongsi & dapat {komisen}% komisen</b><br /><span className="kelabu">≈ {rm((Number(b.harga) * komisen) / 100)} bagi setiap jualan melalui pautan anda (30 hari).</span></div>
+            <button className="btn btn-utama btn-kecil" onClick={kongsiAffiliate}>{disalin ? 'Disalin ✓' : 'Kongsi'}</button>
+          </div>
+        )}
+        {komisen && milik && <p className="kecil kelabu"><Icon name="megaphone" size={13} stroke="#556B2F" /> Komisen affiliate {komisen}% aktif untuk buku ini.</p>}
         {b.kedai?.profil && (
           <div className="kotak-penjual">
             <Avatar profil={b.kedai.profil} size={44} />

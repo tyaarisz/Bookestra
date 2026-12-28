@@ -20,9 +20,12 @@ const GAYA = {
   penjual_tolak: ['store', '#BE123C', 'telah menyemak permohonan penjual anda'],
   disahkan: ['check', '#556B2F', 'mengesahkan akaun anda. Tanda ✓ kini dipaparkan di sebelah nama anda!'],
   pengesahan_tolak: ['check', '#BE123C', 'telah menyemak permohonan pengesahan anda'],
+  affiliate_lulus: ['megaphone', '#556B2F', 'meluluskan kedai anda untuk program affiliate. Tetapkan kadar komisen di borang sunting ebook anda.'],
+  affiliate_tolak: ['megaphone', '#BE123C', 'telah menyemak permohonan program affiliate anda'],
+  affiliate_jualan: ['megaphone', '#556B2F', 'menjual ebook melalui pautan affiliate anda. Komisen telah direkodkan!'],
   ebook_terjual: ['bookopen', '#556B2F', 'membeli ebook anda. Ebook telah masuk ke Rak pembeli secara automatik.'],
 }
-const PASUKAN = ['penjual_lulus', 'penjual_tolak', 'disahkan', 'pengesahan_tolak']
+const PASUKAN = ['penjual_lulus', 'penjual_tolak', 'disahkan', 'pengesahan_tolak', 'affiliate_lulus', 'affiliate_tolak']
 
 function kumpulan(t) {
   const j = (Date.now() - new Date(t)) / 36e5
@@ -74,7 +77,7 @@ export default function Notifikasi() {
       <div className="notif-senarai">
         {senarai?.map((n) => {
           const [ikon, warna, ayat] = GAYA[n.jenis] ?? ['bell', '#556B2F', '']
-          const ke = n.jenis === 'ikut' ? `/u/${n.actor.username}` : n.jenis.startsWith('penjual') ? '/jual/mohon' : n.jenis.includes('sah') ? '/tetapan' : n.jenis === 'ebook_terjual' ? `/kedai/${profil?.username}` : n.chapter && n.story ? `/cerita/${n.story.id}/bab/${n.chapter.no}` : n.story ? `/cerita/${n.story.id}` : n.post ? `/post/${n.post.id}` : '#'
+          const ke = n.jenis === 'ikut' ? `/u/${n.actor.username}` : n.jenis.startsWith('penjual') ? '/jual/mohon' : n.jenis === 'affiliate_jualan' && n.listing_id ? `/kedai/buku/${n.listing_id}` : n.jenis.startsWith('affiliate') ? '/kedai?tab=affiliate' : n.jenis.includes('sah') ? '/tetapan' : n.jenis === 'ebook_terjual' ? `/kedai/${profil?.username}` : n.chapter && n.story ? `/cerita/${n.story.id}/bab/${n.chapter.no}` : n.story ? `/cerita/${n.story.id}` : n.post ? `/post/${n.post.id}` : '#'
           const k = kumpulan(n.created_at)
           const tajuk = k !== label ? (label = k) : null
           const petik = n.story ? `${n.story.tajuk}${n.chapter ? ` — Bab ${n.chapter.no}${n.chapter.tajuk ? `: ${n.chapter.tajuk}` : ''}` : ''}` : n.comment?.isi ?? n.post?.isi ?? n.post?.petikan

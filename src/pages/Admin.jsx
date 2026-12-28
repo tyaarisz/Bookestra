@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react'
 import { Link, Navigate } from 'react-router-dom'
 import { supabase, AUTHOR_FIELDS } from '../lib/supabase'
+import { senKeRm } from '../lib/affiliate'
 import { useAuth } from '../lib/auth'
 import { masaLalu } from '../lib/utils'
 import { Avatar, Lencana, Disahkan, TopBar, Memuat, Kosong } from '../components/ui'
 
-const TAB = [['menunggu', 'Penjual baru'], ['pengesahan', 'Pengesahan ✓'], ['penjual', 'Penjual'], ['buku', 'Buku'], ['laporan', 'Laporan']]
+const TAB = [['menunggu', 'Penjual baru'], ['pengesahan', 'Pengesahan ✓'], ['affiliate', 'Affiliate'], ['penjual', 'Penjual'], ['buku', 'Buku'], ['laporan', 'Laporan']]
 
 export default function Admin() {
   const { profil } = useAuth()
@@ -21,6 +22,13 @@ export default function Admin() {
       const { data: m } = await supabase.from('verification_requests').select(`*, profil:profiles!verification_requests_user_id_fkey(${AUTHOR_FIELDS}, created_at, pengikut:bil_pengikut)`).eq('status', 'menunggu').order('created_at')
       const { data: d } = await supabase.from('profiles').select(AUTHOR_FIELDS).eq('disahkan', true).order('nama')
       setData([...(m ?? []).map((x) => ({ ...x, _m: true })), ...(d ?? []).map((p) => ({ id: 'd' + p.id, profil: p, _d: true }))])
+    } else if (tab === 'affiliate') {
+      const [m, k, a] = await Promise.all([
+        supabase.from('affiliate_applications').select(`*, kedai:sellers!affiliate_applications_seller_id_fkey(nama_kedai, profil:profiles!sellers_user_id_fkey(${AUTHOR_FIELDS}))`).eq('status', 'menunggu').order('created_at'),
+        supabase.rpc('admin_komisen_tertunggak'),
+        supabase.from('sellers').select(`user_id, nama_kedai, profil:profiles!sellers_user_id_fkey(${AUTHOR_FIELDS})`).eq('affiliate_aktif', true).order('nama_kedai'),
+      ])
+      setData([...(m.data ?? []).map((x) => ({ ...x, _m: true })), ...(k.data ?? []).map((x) => ({ ...x, id: 'k' + x.affiliate_id, _k: true })), ...(a.data ?? []).map((x) => ({ ...x, id: 'a' + x.user_id, _a: true }))])
     } else if (tab === 'penjual') {
       const { data } = await supabase.from('sellers').select(`*, profil:profiles!sellers_user_id_fkey(${AUTHOR_FIELDS})`).order('created_at', { ascending: false })
       setData(data ?? [])
@@ -69,6 +77,31 @@ export default function Admin() {
     if (error) return alert(error.message)
     muat()
   }
+  async function lulusAff(a) {
+    if (!confirm(`Luluskan ${a.kedai?.nama_kedai} untuk program affiliate?`)) return
+    const { error } = await supabase.rpc('luluskan_affiliate', { p_id: a.id })
+    if (error) return alert(error.message)
+    muat()
+  }
+  async function tolakAff(a) {
+    const catatan = prompt(`Sebab menolak ${a.kedai?.nama_kedai}? (akan dilihat oleh pemohon)`)
+    if (catatan === null) return
+    const { error } = await supabase.rpc('tolak_affiliate', { p_id: a.id, p_catatan: catatan.trim() || null })
+    if (error) return alert(error.message)
+    muat()
+  }
+  async function hentiAff(s) {
+    if (!confirm(`Keluarkan ${s.nama_kedai} daripada program affiliate? Komisen pada buku mereka tidak lagi dikira untuk jualan baharu.`)) return
+    const { error } = await supabase.rpc('set_affiliate_aktif', { p_seller: s.user_id, p_nilai: false })
+    if (error) return alert(error.message)
+    muat()
+  }
+  async function tandaDibayar(k) {
+    if (!confirm(`Sahkan anda telah memindahkan ${senKeRm(k.jumlah_sen)} kepada ${k.nama} (@${k.username})?`)) return
+    const { error } = await supabase.rpc('tanda_komisen_dibayar', { p_affiliate: k.affiliate_id })
+    if (error) return alert(error.message)
+    muat()
+  }
   async function togolAktif(s) {
     if (!confirm(s.aktif ? `Gantung ${s.nama_kedai}? Semua bukunya akan disorok dari kedai.` : `Aktifkan semula ${s.nama_kedai}?`)) return
     const { error } = await supabase.rpc('set_penjual_aktif', { p_user: s.user_id, p_aktif: !s.aktif })
@@ -93,7 +126,43 @@ export default function Admin() {
         {TAB.map(([v, t]) => <button key={v} role="tab" aria-selected={tab === v} className={tab === v ? 'aktif' : ''} onClick={() => setTab(v)}>{t}</button>)}
       </div>
       {data === null && <Memuat />}
-      {data?.length === 0 && <Kosong ikon="check" tajuk="Tiada apa-apa di sini" teks={{ menunggu: 'Tiada permohonan penjual yang menunggu.', pengesahan: 'Tiada permohonan pengesahan.', penjual: 'Belum ada penjual.', buku: 'Belum ada buku di Kedai.', laporan: 'Tiada laporan baharu.' }[tab]} />}
+      {data?.length === 0 && <Kosong ikon="check" tajuk="Tiada apa-apa di sini" teks={{ menunggu: 'Tiada permohonan penjual yang menunggu.', pengesahan: 'Tiada permohonan pengesahan.', affiliate: 'Tiada permohonan, komisen tertunggak atau penjual affiliate.', penjual: 'Belum ada penjual.', buku: 'Belum ada buku di Kedai.', laporan: 'Tiada laporan baharu.' }[tab]} />}
+
+      {tab === 'affiliate' && data?.some((x) => x._m) && <h2 className="seksyen-tajuk seksyen-luar">Permohonan program affiliate</h2>}
+      {tab === 'affiliate' && data?.filter((x) => x._m).map((a) => (
+        <div key={a.id} className="kad seksyen admin-kad">
+          <div className="baris"><Avatar profil={a.kedai?.profil} size={44} /><div className="flex1"><b>{a.kedai?.nama_kedai}</b>
+            <div className="kecil kelabu">@{a.kedai?.profil?.username} · dihantar {masaLalu(a.created_at)}</div></div></div>
+          <p className="kotak-catatan">{a.sebab}</p>
+          <div className="baris"><button className="btn btn-garis btn-kecil bahaya flex1" onClick={() => tolakAff(a)}>Tolak</button>
+            <Link to={`/kedai/${a.kedai?.profil?.username}`} className="btn btn-garis btn-kecil flex1">Lihat kedai</Link>
+            <button className="btn btn-utama btn-kecil flex1" onClick={() => lulusAff(a)}>Luluskan</button></div>
+        </div>
+      ))}
+      {tab === 'affiliate' && data?.some((x) => x._k) && (
+        <div className="kad seksyen">
+          <h2 className="seksyen-tajuk">Komisen perlu dibayar</h2>
+          <p className="kecil kelabu">Pindahkan jumlah ini kepada affiliate melalui perbankan dalam talian, kemudian tekan “Dah dibayar”.</p>
+          {data.filter((x) => x._k).map((k) => (
+            <div key={k.id} className="baris baris-bab">
+              <Link to={`/u/${k.username}`} className="flex1 hitam"><b>{k.nama}</b><span className="kecil kelabu blok">@{k.username} · {k.jualan} jualan</span></Link>
+              <b>{senKeRm(k.jumlah_sen)}</b>
+              <button className="btn btn-utama btn-kecil" onClick={() => tandaDibayar(k)}>Dah dibayar</button>
+            </div>
+          ))}
+        </div>
+      )}
+      {tab === 'affiliate' && data?.some((x) => x._a) && (
+        <div className="kad seksyen">
+          <h2 className="seksyen-tajuk">Penjual dalam program</h2>
+          {data.filter((x) => x._a).map((s) => (
+            <div key={s.id} className="baris baris-bab">
+              <Avatar profil={s.profil} size={36} /><Link to={`/kedai/${s.profil?.username}`} className="flex1 hitam"><b>{s.nama_kedai}</b><span className="kecil kelabu blok">@{s.profil?.username}</span></Link>
+              <button className="btn btn-garis btn-kecil bahaya" onClick={() => hentiAff(s)}>Keluarkan</button>
+            </div>
+          ))}
+        </div>
+      )}
 
       {tab === 'menunggu' && data?.map((a) => (
         <div key={a.id} className="kad seksyen admin-kad">
