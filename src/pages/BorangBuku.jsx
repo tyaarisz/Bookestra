@@ -3,7 +3,7 @@ import { useNavigate, useParams, Navigate, Link } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../lib/auth'
 import { KATEGORI, FORMAT, statusPenjual } from '../lib/kedai'
-import { muatNaikGambar } from '../lib/utils'
+import { muatNaikGambar, mesejRalat } from '../lib/utils'
 import { prosesPdf, MAKS_MB } from '../lib/ebook'
 import Icon from '../components/Icon'
 import Kulit from '../components/Kulit'
@@ -97,8 +97,20 @@ export default function BorangBuku() {
 
   async function padam() {
     if (!confirm('Padam buku ini dari kedai? Tindakan ini tidak boleh diundur.')) return
+    // ambil senarai fail halaman ebook dahulu, untuk dibersihkan dari storan selepas dipadam
+    const { data: hal } = b.jenis === 'ebook' ? await supabase.from('ebook_pages').select('image_path').eq('listing_id', id) : { data: [] }
     const { error } = await supabase.from('listings').delete().eq('id', id)
-    if (error) return alert('Tidak berjaya memadam.')
+    if (error) {
+      if (error.hint === 'sorok_sahaja') {
+        if (!confirm(error.message + '\n\nSorok buku ini daripada kedai sekarang?')) return
+        const r = await supabase.from('listings').update({ aktif: false }).eq('id', id)
+        if (r.error) return alert(mesejRalat(r.error))
+        setB((x) => ({ ...x, aktif: false }))
+        return alert('Buku disorok daripada kedai. Pembeli sedia ada masih boleh membacanya dari Rak mereka.')
+      }
+      return alert('Tidak berjaya memadam: ' + mesejRalat(error))
+    }
+    if (hal?.length) await supabase.storage.from('ebook-pages').remove(hal.map((x) => x.image_path))
     nav('/kedai', { replace: true })
   }
 
