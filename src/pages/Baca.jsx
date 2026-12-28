@@ -207,14 +207,20 @@ export default function Baca() {
   const sebelumMula = mula > 0 ? senarai[mula - 1] : null
   const gaya = { fontSize: tetapan.saiz, lineHeight: tetapan.jarak, fontFamily: tetapan.huruf === 'sans' ? "'Plus Jakarta Sans', system-ui, sans-serif" : undefined }
   const ubah = (k, v) => setTetapan((t) => ({ ...t, [k]: v }))
+  // Kembali ke halaman sebelum pembaca (elak gelung pembaca ⇄ halaman cerita).
+  // Jika pembaca dibuka terus dari pautan luar, ganti dengan halaman cerita.
+  function keluar() {
+    if ((window.history.state?.idx ?? 0) > 0) nav(-1)
+    else nav(`/cerita/${id}`, { replace: true })
+  }
 
   return (
     <div className={`baca tema-${tetapan.tema}`}>
       <header className="baca-atas">
-        <Link to={`/cerita/${id}`} className="ikon-btn" aria-label="Kembali ke cerita"><Icon name="back" size={22} width={2.2} /></Link>
+        <button type="button" className="ikon-btn" aria-label="Kembali" onClick={keluar}><Icon name="back" size={22} width={2.2} /></button>
         <div className="flex1"><div className="baca-tajuk-cerita">{s.tajuk}</div><div className="kecil kelabu">{labelBab(c)}{kedudukan >= 0 ? ` · ${kedudukan + 1}/${senarai.length}` : ''}{c.status === 'draf' && ' · DRAF'}</div></div>
         {milik && <Link to={`/tulis/cerita/${id}/bab/${c.id}`} className="btn btn-garis btn-kecil">Sunting</Link>}
-        <Link to={`/cerita/${id}`} className="ikon-btn" aria-label="Senarai bab"><Icon name="list" size={20} /></Link>
+        <button type="button" className="ikon-btn" aria-label="Senarai bab" onClick={keluar}><Icon name="list" size={20} /></button>
         <button className="ikon-btn aa" aria-label="Tetapan bacaan" aria-expanded={panel} onClick={() => setPanel((p) => !p)}>Aa</button>
       </header>
       <div className="baca-kemajuan" aria-hidden="true"><span style={{ width: `${maju}%` }} /></div>

@@ -36,7 +36,7 @@ export function TopBar({ tajuk, kembali, kanan }) {
   return (
     <header className="topbar">
       {kembali && (
-        <button className="ikon-btn" aria-label="Kembali" onClick={() => (window.history.length > 1 ? nav(-1) : nav('/'))}>
+        <button className="ikon-btn" aria-label="Kembali" onClick={() => ((window.history.state?.idx ?? 0) > 0 ? nav(-1) : nav('/', { replace: true }))}>
           <Icon name="back" size={24} width={2.2} />
         </button>
       )}
