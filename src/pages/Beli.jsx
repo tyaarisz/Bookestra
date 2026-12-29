@@ -47,7 +47,7 @@ export default function Beli() {
     setSibuk('')
     const msg = data?.ralat || (error && (await error.context?.json?.().catch(() => null))?.ralat)
     if (error || !data?.kadar) return setRalat(msg || 'Kos pos tidak dapat disemak. Cuba lagi.')
-    if (!data.kadar.length) return setRalat('Tiada kurier tersedia untuk poskod ini.')
+    if (!data.kadar.length) return setRalat('J&T Express dan Poslaju tidak tersedia untuk poskod ini. Hubungi penjual melalui WhatsApp.')
     setKadar(data.kadar); setPilih(data.kadar[0].service_id)
   }
 
@@ -98,7 +98,7 @@ export default function Beli() {
               </label>
             ))}
           </div>
-          <p className="kecil kelabu">Kurier akan mengambil bungkusan daripada penjual. Nombor penjejakan dipaparkan di halaman Pesanan selepas buku dihantar.</p>
+          <p className="kecil kelabu">MyBookestra menghantar melalui J&T Express dan Poslaju. Kurier akan mengambil bungkusan daripada penjual. Nombor penjejakan dipaparkan di halaman Pesanan selepas buku dihantar.</p>
         </section>
       )}
 

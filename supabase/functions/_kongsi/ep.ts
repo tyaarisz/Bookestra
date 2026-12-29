@@ -77,6 +77,13 @@ export async function ep(db: any, laluan: string, body?: unknown, kepala: Record
 export const beratKg = (gram: number, qty: number) => Math.max(0.1, Math.round((gram * qty) / 10) / 100);
 const saiz = (qty: number) => ({ length: 25, width: 18, height: Math.min(40, 3 * qty) });
 
+// Kurier yang ditawarkan kepada pembeli MyBookestra (J&T Express dan Poslaju sahaja; J&T Cargo dikecualikan)
+export function kurierDibenarkan(nama: string) {
+  const n = nama.toLowerCase();
+  if (/j\s*&\s*t|j\s*and\s*t/.test(n)) return !n.includes("cargo");
+  return /pos\s*laju/.test(n);
+}
+
 export type Kadar = { service_id: string; kurier: string; servis: string; harga: number; tempoh: string | null };
 export async function semakKadar(db: any, dari: { poskod: string; negeri: string }, ke: { poskod: string; negeri: string }, kg: number, nilai: number, qty = 1): Promise<Kadar[]> {
   const j = await ep(db, "shipment/quotations", {
@@ -98,7 +105,7 @@ export async function semakKadar(db: any, dari: { poskod: string; negeri: string
       harga: Number(q.pricing?.total_amount),
       tempoh: q.courier.delivery_duration ? String(q.courier.delivery_duration) : null,
     }))
-    .filter((x: Kadar) => x.service_id && x.harga > 0)
+    .filter((x: Kadar) => x.service_id && x.harga > 0 && kurierDibenarkan(`${x.kurier} ${x.servis}`))
     .sort((a: Kadar, b: Kadar) => a.harga - b.harga);
 }
 

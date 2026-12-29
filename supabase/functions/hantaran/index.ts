@@ -19,16 +19,16 @@ Deno.serve(async (req) => {
 
     if (aksi === "akaun") {
       if (!admin) return json({ ralat: "Akses admin sahaja" }, 403);
-      const [w, a] = await Promise.all([ep(db, "wallet").catch((e) => ({ ralat: (e as Error).message })), ep(db, "account/get_account_information").catch(() => null)]);
+      const [w, a] = await Promise.all([ep(db, "wallet").catch((e) => ({ ralat: (e as Error).message })), ep(db, "account/get_account_information").catch((e) => ({ ralat_akaun: (e as Error).message }))]);
       // deno-lint-ignore no-explicit-any
       const wd: any = (w as any)?.data;
       const baki = wd?.wallet?.[0]?.balance ?? null;
       const percuma = wd?.free_credit_wallet?.[0]?.balance ?? 0;
       // deno-lint-ignore no-explicit-any
-      const akaun = (a as any)?.data?.account ?? null;
+      const akaun = (a as any)?.data?.account ?? (a as any)?.data?.[0]?.account ?? null;
       if (akaun) await db.from("easyparcel_sambungan").update({ akaun }).eq("id", 1);
       // deno-lint-ignore no-explicit-any
-      return json({ baki, percuma, akaun, ralat: (w as any)?.ralat ?? null });
+      return json({ baki, percuma, akaun, ralat: (w as any)?.ralat ?? (a as any)?.ralat_akaun ?? (baki == null ? `Respons wallet: ${JSON.stringify(w).slice(0, 300)}` : null) });
     }
 
     if (aksi === "semak_semua") {
