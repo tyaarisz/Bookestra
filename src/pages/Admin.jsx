@@ -11,7 +11,7 @@ import { Avatar, Lencana, Disahkan, TopBar, Memuat, Kosong } from '../components
 const TAB = [['menunggu', 'Penjual baru'], ['pengesahan', 'Pengesahan ✓'], ['bayaran', 'Bayaran'], ['hantar', 'Penghantaran'], ['affiliate', 'Affiliate'], ['penjual', 'Penjual'], ['buku', 'Buku'], ['laporan', 'Laporan']]
 
 export default function Admin() {
-  const { profil } = useAuth()
+  const { profil, user, memuat } = useAuth()
   const [tab, setTab] = useState(() => new URLSearchParams(window.location.search).get('tab') || 'menunggu')
   const [data, setData] = useState(null)
 
@@ -46,6 +46,7 @@ export default function Admin() {
   }
   useEffect(() => { if (profil?.is_admin) muat() }, [tab, profil?.is_admin]) // eslint-disable-line
 
+  if (!memuat && !user) return <Navigate to="/log-masuk" state={{ dari: window.location.pathname + window.location.search }} replace />
   if (profil && !profil.is_admin) return <Navigate to="/" replace />
   if (!profil) return <Memuat />
 
