@@ -57,7 +57,7 @@ export default function KedaiPenjual() {
         {milik && !sunting && (
           <div className="nota-milik kecil">
             {!s.telefon && <p className="ralat">Tambah nombor telefon supaya pembeli boleh menghubungi anda melalui WhatsApp.</p>}
-            <button className="btn btn-garis btn-kecil" onClick={() => setSunting(true)}>Sunting maklumat kedai</button>
+            <div className="baris"><button className="btn btn-garis btn-kecil" onClick={() => setSunting(true)}>Sunting maklumat kedai</button><Link to="/jual/hasil" className="btn btn-garis btn-kecil">Hasil jualan & akaun bank</Link></div>
           </div>
         )}
         {milik && sunting && (

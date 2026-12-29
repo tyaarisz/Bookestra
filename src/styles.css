@@ -591,3 +591,17 @@ label.btn { cursor: pointer; }
 .jadual-kadar th, .jadual-kadar td { border: 1px solid var(--line); padding: 6px 8px; text-align: right; white-space: nowrap; }
 .jadual-kadar th:first-child, .jadual-kadar td:first-child { text-align: left; }
 .jadual-kadar th { background: var(--accent-soft); font-weight: 600; }
+.tanpa-jarak { margin-top: 0; }
+.hasil-besar { font-size: 30px; font-weight: 800; color: var(--accent-dark); margin: 6px 0 2px; }
+.hasil-sederhana { font-size: 19px; font-weight: 800; color: var(--accent-dark); white-space: nowrap; }
+.baris-bayaran { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.baris-bayaran:last-child { border-bottom: 0; }
+.baris-bayaran .kanan { text-align: right; }
+.bayaran-penjual { display: flex; flex-direction: column; gap: 8px; }
+.bayaran-penjual .baris-bayaran { border-bottom: 0; padding: 0; }
+.kotak-bank { background: var(--bg); border-radius: 10px; padding: 8px 12px; font-size: 14px; }
+.input-kecil { flex: 1; min-width: 0; border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; font-size: 14px; }
+.pautan { color: var(--accent); text-decoration: underline; }
+.tab-skrol { overflow-x: auto; scrollbar-width: none; }
+.tab-skrol::-webkit-scrollbar { display: none; }
+.tab-skrol button { flex: none; padding: 0 12px; white-space: nowrap; }

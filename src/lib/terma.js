@@ -23,4 +23,37 @@ export function pecahanHasil(harga, kadarAffiliate = 0) {
   const terima = sen(h - komisen - CAJ_BAYARAN - affiliate)
   return { harga: h, komisen, caj: CAJ_BAYARAN, affiliate, terima }
 }
-export const rm = (x) => 'RM' + Number(x).toFixed(2)
+export const rm = (x) => (Number(x) < 0 ? '−RM' : 'RM') + Math.abs(Number(x) || 0).toFixed(2)
+
+// ===== Pusingan pembayaran: 16hb (jualan 1–15hb) dan 1hb (jualan 16hb–akhir bulan lepas) =====
+const pad = (n) => String(n).padStart(2, '0')
+const iso = (y, m, d) => `${y}-${pad(m)}-${pad(d)}`
+const hariAkhir = (y, m) => new Date(Date.UTC(y, m, 0)).getUTCDate() // m: 1–12
+// Tarikh hari ini di Malaysia
+export function hariIniMyt() {
+  const t = new Date(Date.now() + 8 * 3600e3)
+  return { y: t.getUTCFullYear(), m: t.getUTCMonth() + 1, d: t.getUTCDate() }
+}
+// Pusingan yang mengandungi tarikh jualan (y, m, d)
+export function pusinganUntuk(y, m, d) {
+  if (d <= 15) return { mula: iso(y, m, 1), akhir: iso(y, m, 15), bayar: iso(y, m, 16) }
+  const [ny, nm] = m === 12 ? [y + 1, 1] : [y, m + 1]
+  return { mula: iso(y, m, 16), akhir: iso(y, m, hariAkhir(y, m)), bayar: iso(ny, nm, 1) }
+}
+// n pusingan terkini yang sudah tamat (paling baru dahulu), untuk senarai admin
+export function pusinganTamat(n = 6) {
+  let { y, m, d } = hariIniMyt()
+  const hasil = []
+  // mula dari pusingan sebelum pusingan semasa
+  let p = pusinganUntuk(y, m, d)
+  for (let i = 0; i < n; i++) {
+    const [py, pm, pd] = p.mula.split('-').map(Number)
+    // hari sebelum p.mula
+    if (pd === 16) p = pusinganUntuk(py, pm, 15)
+    else { const [qy, qm] = pm === 1 ? [py - 1, 12] : [py, pm - 1]; p = pusinganUntuk(qy, qm, 16) }
+    hasil.push(p)
+  }
+  return hasil
+}
+export const tarikhPendek = (s) => new Date(s + 'T00:00:00').toLocaleDateString('ms-MY', { day: 'numeric', month: 'short', year: 'numeric' })
+export const senRm = (sen) => rm((Number(sen) || 0) / 100)

@@ -4,9 +4,10 @@ import { supabase, AUTHOR_FIELDS } from '../lib/supabase'
 import { senKeRm } from '../lib/affiliate'
 import { useAuth } from '../lib/auth'
 import { masaLalu } from '../lib/utils'
+import AdminBayaran from '../components/AdminBayaran'
 import { Avatar, Lencana, Disahkan, TopBar, Memuat, Kosong } from '../components/ui'
 
-const TAB = [['menunggu', 'Penjual baru'], ['pengesahan', 'Pengesahan ✓'], ['affiliate', 'Affiliate'], ['penjual', 'Penjual'], ['buku', 'Buku'], ['laporan', 'Laporan']]
+const TAB = [['menunggu', 'Penjual baru'], ['pengesahan', 'Pengesahan ✓'], ['bayaran', 'Bayaran'], ['affiliate', 'Affiliate'], ['penjual', 'Penjual'], ['buku', 'Buku'], ['laporan', 'Laporan']]
 
 export default function Admin() {
   const { profil } = useAuth()
@@ -29,6 +30,8 @@ export default function Admin() {
         supabase.from('sellers').select(`user_id, nama_kedai, profil:profiles!sellers_user_id_fkey(${AUTHOR_FIELDS})`).eq('affiliate_aktif', true).order('nama_kedai'),
       ])
       setData([...(m.data ?? []).map((x) => ({ ...x, _m: true })), ...(k.data ?? []).map((x) => ({ ...x, id: 'k' + x.affiliate_id, _k: true })), ...(a.data ?? []).map((x) => ({ ...x, id: 'a' + x.user_id, _a: true }))])
+    } else if (tab === 'bayaran') {
+      setData([])
     } else if (tab === 'penjual') {
       const { data } = await supabase.from('sellers').select(`*, profil:profiles!sellers_user_id_fkey(${AUTHOR_FIELDS})`).order('created_at', { ascending: false })
       setData(data ?? [])
@@ -122,12 +125,13 @@ export default function Admin() {
   return (
     <>
       <TopBar tajuk="Panel admin" kembali />
-      <div className="tab-baris" role="tablist">
+      <div className="tab-baris tab-skrol" role="tablist">
         {TAB.map(([v, t]) => <button key={v} role="tab" aria-selected={tab === v} className={tab === v ? 'aktif' : ''} onClick={() => setTab(v)}>{t}</button>)}
       </div>
       {data === null && <Memuat />}
-      {data?.length === 0 && <Kosong ikon="check" tajuk="Tiada apa-apa di sini" teks={{ menunggu: 'Tiada permohonan penjual yang menunggu.', pengesahan: 'Tiada permohonan pengesahan.', affiliate: 'Tiada permohonan, komisen tertunggak atau penjual affiliate.', penjual: 'Belum ada penjual.', buku: 'Belum ada buku di Kedai.', laporan: 'Tiada laporan baharu.' }[tab]} />}
+      {tab !== 'bayaran' && data?.length === 0 && <Kosong ikon="check" tajuk="Tiada apa-apa di sini" teks={{ menunggu: 'Tiada permohonan penjual yang menunggu.', pengesahan: 'Tiada permohonan pengesahan.', affiliate: 'Tiada permohonan, komisen tertunggak atau penjual affiliate.', penjual: 'Belum ada penjual.', buku: 'Belum ada buku di Kedai.', laporan: 'Tiada laporan baharu.' }[tab]} />}
 
+      {tab === 'bayaran' && <AdminBayaran />}
       {tab === 'affiliate' && data?.some((x) => x._m) && <h2 className="seksyen-tajuk seksyen-luar">Permohonan program affiliate</h2>}
       {tab === 'affiliate' && data?.filter((x) => x._m).map((a) => (
         <div key={a.id} className="kad seksyen admin-kad">

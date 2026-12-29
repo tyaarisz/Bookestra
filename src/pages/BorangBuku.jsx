@@ -63,7 +63,7 @@ export default function BorangBuku() {
     e.preventDefault(); setRalat('')
     const harga = Number(String(b.harga).replace(',', '.'))
     if (!(harga >= 0)) return setRalat('Harga tidak sah.')
-    if (b.jenis === 'ebook' && harga > 0 && harga < 1) return setRalat('Harga ebook berbayar minimum RM1.00.')
+    if (b.jenis === 'ebook' && harga > 0 && harga < 2) return setRalat('Harga ebook berbayar minimum RM2.00 (untuk menampung caj bayaran). Letak 0 untuk ebook percuma.')
     if (b.jenis === 'ebook' && !pdf && !(id && b.ebook_status === 'sedia')) return setRalat('Sila pilih fail PDF ebook anda.')
     // amaran pendua: buku sendiri dengan tajuk atau ISBN yang sama (termasuk yang dipadam)
     if (!id && !abaiPendua) {
