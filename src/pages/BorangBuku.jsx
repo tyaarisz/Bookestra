@@ -8,6 +8,7 @@ import { prosesPdf, MAKS_MB } from '../lib/ebook'
 import Icon from '../components/Icon'
 import Kulit from '../components/Kulit'
 import { TopBar, Memuat, Kosong } from '../components/ui'
+import { pecahanHasil, rm, KOMISEN_PLATFORM } from '../lib/terma'
 
 const KOSONG = { jenis: 'fizikal', pilihan_penerbit: false, tajuk: '', penulis: '', kategori: 'Novel', format: 'Kulit lembut', harga: '', stok: '', sinopsis: '', isbn: '', halaman: '', pra_tempah: false, tarikh_hantar: '', aktif: true, kulit_url: null, gambar: [], komisen_affiliate: '' }
 
@@ -182,6 +183,22 @@ export default function BorangBuku() {
             <span className="kecil kelabu">Dibayar kepada pengguna yang membawa pembeli melalui pautan mereka, diambil daripada bahagian anda. Buku dengan komisen dipaparkan di tab Affiliate.</span>
           </label>
         )}
+        {b.jenis === 'ebook' && Number(String(b.harga).replace(',', '.')) > 0 && (() => {
+          const harga = Number(String(b.harga).replace(',', '.'))
+          const p = pecahanHasil(harga)
+          const pa = b.komisen_affiliate !== '' ? pecahanHasil(harga, b.komisen_affiliate) : null
+          return (
+            <div className="kotak-hasil" aria-live="polite">
+              <div className="baris"><span>Harga ebook</span><span>{rm(p.harga)}</span></div>
+              <div className="baris kelabu"><span>Komisen platform {Math.round(KOMISEN_PLATFORM * 100)}%</span><span>− {rm(p.komisen)}</span></div>
+              <div className="baris kelabu"><span>Caj bayaran (Billplz)</span><span>− {rm(p.caj)}</span></div>
+              <div className="baris jumlah"><span>Anda terima sejualan</span><span>{rm(p.terima)}</span></div>
+              {pa && <p className="kecil kelabu">Jualan melalui pautan affiliate: {rm(pa.terima)} (selepas komisen affiliate {b.komisen_affiliate}%).</p>}
+              {p.terima <= 0 && <p className="kecil ralat">Harga terlalu rendah untuk menampung caj bayaran.</p>}
+              <p className="kecil kelabu">Dibayar dua kali sebulan. <Link to="/terma/penjual" target="_blank" rel="noopener">Lihat Terma Penjual</Link></p>
+            </div>
+          )
+        })()}
         {profil?.peranan === 'penerbit' && <label className="baris-semak kotak"><input type="checkbox" checked={b.pilihan_penerbit} onChange={set('pilihan_penerbit')} /><span><b>Pilihan penerbit</b><br /><span className="kecil kelabu">Tonjolkan buku ini dalam senarai “Pilihan penerbit” di Kedai</span></span></label>}
         {b.jenis === 'fizikal' && <label className="baris-semak kotak"><input type="checkbox" checked={b.pra_tempah} onChange={set('pra_tempah')} /><span><b>Pra-tempah</b><br /><span className="kecil kelabu">Buku belum dicetak</span></span></label>}
         {b.jenis === 'fizikal' && b.pra_tempah && <label>Tarikh mula hantar<input type="date" value={b.tarikh_hantar} onChange={set('tarikh_hantar')} /></label>}

@@ -581,3 +581,13 @@ label.btn { cursor: pointer; }
 .pautan-undang-tetapan { margin: 12px; display: flex; flex-direction: column; gap: 10px; }
 .pautan-undang-tetapan h2 { font-size: 15px; margin: 0 0 2px; }
 .pautan-undang-tetapan a { font-size: 14.5px; }
+.kotak-hasil { border: 1px solid var(--line); background: var(--accent-soft); border-radius: 12px; padding: 12px 14px; font-size: 14px; display: flex; flex-direction: column; gap: 6px; }
+.kotak-hasil .baris { display: flex; justify-content: space-between; gap: 12px; }
+.kotak-hasil .baris.jumlah { border-top: 1px solid var(--line); padding-top: 6px; font-weight: 700; color: var(--accent-dark); }
+.kotak-hasil p { margin: 0; }
+.senarai-kadar { margin: 0; padding-left: 18px; line-height: 1.55; }
+.jadual-skrol { overflow-x: auto; margin: 4px 0 12px; }
+.jadual-kadar { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+.jadual-kadar th, .jadual-kadar td { border: 1px solid var(--line); padding: 6px 8px; text-align: right; white-space: nowrap; }
+.jadual-kadar th:first-child, .jadual-kadar td:first-child { text-align: left; }
+.jadual-kadar th { background: var(--accent-soft); font-weight: 600; }

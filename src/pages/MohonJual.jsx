@@ -4,7 +4,7 @@ import { supabase } from '../lib/supabase'
 import { useAuth } from '../lib/auth'
 import { statusPenjual, nomborWa } from '../lib/kedai'
 import { masaLalu } from '../lib/utils'
-import { TERMA_PENJUAL_VERSI } from '../lib/terma'
+import { TERMA_PENJUAL_VERSI, KOMISEN_PLATFORM, CAJ_BAYARAN, rm } from '../lib/terma'
 import Icon from '../components/Icon'
 import { TopBar, Memuat } from '../components/ui'
 
@@ -80,6 +80,15 @@ export default function MohonJual() {
         <label><span>No. pendaftaran SSM{b.jenis === 'penulis' && <span className="kelabu"> (pilihan)</span>}</span><input maxLength={40} required={b.jenis === 'penerbit'} value={b.ssm} onChange={set('ssm')} placeholder="cth. 202401012345" /></label>
         <label>Buku yang akan dijual<textarea required minLength={3} maxLength={1000} rows={3} value={b.buku_dijual} onChange={set('buku_dijual')} placeholder="Tajuk, ISBN atau pautan ke buku anda" /></label>
         <label>Telefon / WhatsApp perniagaan<input required inputMode="tel" maxLength={20} value={b.telefon} onChange={set('telefon')} placeholder="012-345 6789" /><span className="kecil kelabu">Dipaparkan kepada pembeli hanya selepas diluluskan.</span></label>
+        <div className="kotak-hasil">
+          <b>Ringkasan kadar penjual</b>
+          <ul className="senarai-kadar">
+            <li>Komisen platform <b>{Math.round(KOMISEN_PLATFORM * 100)}%</b> daripada harga buku bagi setiap jualan melalui MyBookestra</li>
+            <li>Caj pemprosesan bayaran Billplz <b>{rm(CAJ_BAYARAN)}</b> sejualan</li>
+            <li>Hasil jualan dibayar <b>dua kali sebulan</b> (1hb dan 16hb), tanpa amaun minimum</li>
+            <li>Ebook percuma dan jualan terus melalui WhatsApp tidak dikenakan potongan</li>
+          </ul>
+        </div>
         <label className="baris-semak"><input type="checkbox" checked={b.setuju} onChange={set('setuju')} /><span>Saya mengesahkan maklumat ini benar dan bersetuju dengan <Link to="/terma/penjual" target="_blank" rel="noopener">Terma Penjual MyBookestra</Link>, termasuk bahawa pembeli ebook kekal boleh membaca ebook yang mereka beli.</span></label>
         {ralat && <p className="ralat" role="alert">{ralat}</p>}
         <button className="btn btn-utama btn-penuh btn-besar" disabled={sibuk}>{sibuk ? 'Menghantar…' : 'Hantar permohonan'}</button>
