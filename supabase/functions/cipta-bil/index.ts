@@ -1,5 +1,5 @@
 // MyBookestra: cipta bil Billplz untuk pembelian ebook (dengan komisen affiliate) dan buku fizikal (dengan kos pos EasyParcel).
-// Rahsia: BILLPLZ_API_KEY, BILLPLZ_COLLECTION_ID, BILLPLZ_X_SIGNATURE, BILLPLZ_SANDBOX ("true" untuk ujian), EASYPARCEL_API_KEY
+// Rahsia: BILLPLZ_API_KEY, BILLPLZ_COLLECTION_ID, BILLPLZ_X_SIGNATURE, BILLPLZ_SANDBOX ("true" untuk ujian), EASYPARCEL_CLIENT_ID/SECRET
 import { cors, json, dbAdmin, penggunaDari, NEGERI } from "./common.ts";
 import { epAktif, semakKadar, beratKg } from "./ep.ts";
 
@@ -46,7 +46,7 @@ Deno.serve(async (req) => {
 
     if (l.jenis === "fizikal") {
       // ===== Buku fizikal =====
-      if (!epAktif()) return json({ kod: "belum_aktif", ralat: "Penghantaran melalui MyBookestra belum diaktifkan" }, 503);
+      if (!(await epAktif(db))) return json({ kod: "belum_aktif", ralat: "Penghantaran melalui MyBookestra belum diaktifkan" }, 503);
       if (!kedai.boleh_hantar || !l.berat_gram) return json({ ralat: "Buku ini tidak boleh dihantar melalui MyBookestra" }, 400);
       const qty = Math.floor(Number(body.kuantiti) || 1);
       if (qty < 1 || qty > 20) return json({ ralat: "Kuantiti tidak sah" }, 400);
@@ -59,7 +59,7 @@ Deno.serve(async (req) => {
       const { data: pk } = await db.from("seller_pickup").select("poskod, negeri").eq("seller_id", l.seller_id).single();
       if (!pk) return json({ ralat: "Penjual belum mengisi alamat pickup" }, 400);
       // kira semula kos pos di pelayan (harga daripada pelayar tidak dipercayai)
-      const kadar = await semakKadar(pk, alamat, beratKg(l.berat_gram, qty), Number(l.harga) * qty);
+      const kadar = await semakKadar(db, pk, alamat, beratKg(l.berat_gram, qty), Number(l.harga) * qty, qty);
       const pilih = kadar.find((k) => k.service_id === body.service_id);
       if (!pilih) return json({ ralat: "Kadar kurier telah berubah. Sila semak kos pos semula." }, 409);
       const hargaSen = Math.round(Number(l.harga) * 100) * qty;

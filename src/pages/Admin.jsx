@@ -12,7 +12,7 @@ const TAB = [['menunggu', 'Penjual baru'], ['pengesahan', 'Pengesahan ✓'], ['b
 
 export default function Admin() {
   const { profil } = useAuth()
-  const [tab, setTab] = useState('menunggu')
+  const [tab, setTab] = useState(() => new URLSearchParams(window.location.search).get('tab') || 'menunggu')
   const [data, setData] = useState(null)
 
   async function muat() {

@@ -63,7 +63,7 @@ Deno.serve(async (req) => {
       if (dikemaskini?.length) {
         if (o.jenis === "fizikal") {
           await db.rpc("kurang_stok", { p_listing: o.listing_id, p_kuantiti: o.kuantiti });
-          if (epAktif()) {
+          if (await epAktif(db)) {
             try { await tempahPesanan(db, o.id); } catch (e) { console.error("Tempahan EasyParcel gagal untuk", o.id, e); }
           }
         } else {
