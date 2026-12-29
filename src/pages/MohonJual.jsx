@@ -87,6 +87,7 @@ export default function MohonJual() {
             <li>Caj pemprosesan bayaran Billplz <b>{rm(CAJ_BAYARAN)}</b> sejualan</li>
             <li>Hasil jualan dibayar <b>dua kali sebulan</b> (1hb dan 16hb), tanpa amaun minimum</li>
             <li>Ebook percuma dan jualan terus melalui WhatsApp tidak dikenakan potongan</li>
+            <li>Buku fizikal: <b>isi berat sebenar</b>. Jika berat yang disahkan kurier lebih tinggi, 100% caj tambahan ditanggung oleh penjual</li>
           </ul>
         </div>
         <label className="baris-semak"><input type="checkbox" checked={b.setuju} onChange={set('setuju')} /><span>Saya mengesahkan maklumat ini benar dan bersetuju dengan <Link to="/terma/penjual" target="_blank" rel="noopener">Terma Penjual MyBookestra</Link>, termasuk bahawa pembeli ebook kekal boleh membaca ebook yang mereka beli.</span></label>

@@ -1,6 +1,6 @@
 // Tukar nilai ini setiap kali Terma Penjual dikemas kini dengan ketara.
 // Permohonan penjual merekodkan versi yang dipersetujui.
-export const TERMA_PENJUAL_VERSI = '2026-12.2'
+export const TERMA_PENJUAL_VERSI = '2026-12.3'
 export const TERMA_PENJUAL_TARIKH = '29 Disember 2026'
 export const EMEL_HUBUNGI = 'bookestra.my@gmail.com'
 
@@ -57,3 +57,6 @@ export function pusinganTamat(n = 6) {
 }
 export const tarikhPendek = (s) => new Date(s + 'T00:00:00').toLocaleDateString('ms-MY', { day: 'numeric', month: 'short', year: 'numeric' })
 export const senRm = (sen) => rm((Number(sen) || 0) / 100)
+
+// Amaran berat buku fizikal (Terma Penjual seksyen 7). Dipaparkan pada medan berat dan semasa mohon jual.
+export const AMARAN_BERAT = 'Isi berat sebenar selepas dibungkus. Jika berat yang disahkan kurier lebih tinggi, 100% caj tambahan ditolak daripada hasil jualan anda.'

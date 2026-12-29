@@ -605,3 +605,4 @@ label.btn { cursor: pointer; }
 .tab-skrol { overflow-x: auto; scrollbar-width: none; }
 .tab-skrol::-webkit-scrollbar { display: none; }
 .tab-skrol button { flex: none; padding: 0 12px; white-space: nowrap; }
+.kotak-amaran { border: 1px solid #F5C9C9; background: #FFF5F5; color: #7F1D1D; border-radius: 12px; padding: 12px 14px; font-size: 14px; line-height: 1.6; margin: 4px 0 12px; }

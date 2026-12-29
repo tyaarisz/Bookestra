@@ -74,8 +74,12 @@ export default function TermaPenjual() {
           <ul>
             <li>memastikan stok yang dipaparkan tepat;</li>
             <li>menghantar buku dalam tempoh <b>3 hari bekerja</b> selepas bayaran disahkan (atau pada tarikh yang dinyatakan bagi buku pra-tempah), dan memasukkan nombor penjejakan;</li>
-            <li>membungkus buku dengan baik supaya tidak rosak semasa penghantaran.</li>
+            <li>membungkus buku dengan baik supaya tidak rosak semasa penghantaran;</li>
+            <li>mengisi <b>berat sebenar buku selepas dibungkus</b> dengan tepat. Berat ini digunakan untuk mengira kos penghantaran yang dibayar oleh pembeli.</li>
           </ul>
+          <div className="kotak-amaran">
+            <b>Perbezaan berat ditanggung sepenuhnya oleh penjual.</b> Jika berat yang disahkan oleh syarikat kurier melebihi berat yang anda isytiharkan, <b>100% caj tambahan</b> yang dikenakan oleh kurier akan ditolak daripada hasil jualan anda. Contohnya, jika anda mengisytiharkan 200 gram tetapi berat sebenar ialah 600 gram, seluruh perbezaan kos antara 200 gram dan 600 gram ditanggung oleh anda. Jika hasil jualan tidak mencukupi, baki akan ditolak daripada pusingan pembayaran seterusnya. Penjual yang berulang kali mengisytiharkan berat yang salah boleh digantung.
+          </div>
           <p>Jika buku tidak dihantar dalam tempoh 7 hari bekerja tanpa sebab yang munasabah, pembeli boleh membatalkan pesanan dan menerima bayaran balik penuh. Hasil jualan buku fizikal dimasukkan ke dalam pusingan pembayaran selepas buku diterima oleh pembeli, atau 7 hari selepas penghantaran jika tiada aduan.</p>
         </S>
 
