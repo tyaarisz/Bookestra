@@ -572,3 +572,12 @@ label.btn { cursor: pointer; }
 .baca.tema-gelap .btn-garis { background: #1F201E; color: #D9D6CE; border-color: #3A3B37; }
 .baca.tema-gelap .ikon-btn, .baca.tema-gelap .kelabu, .baca.tema-gelap .baca-tajuk-cerita { color: #D9D6CE; }
 .baca.tema-gelap .nama { color: #E7E4DC; }
+
+/* ===== Terma Pengguna & Dasar Privasi ===== */
+.terma ul { margin: 0 0 10px; padding-left: 20px; }
+.terma li { line-height: 1.6; font-size: 14.5px; margin-bottom: 4px; }
+.pautan-undang { margin-top: 14px; }
+.pautan-undang a { color: var(--muted); text-decoration: underline; }
+.pautan-undang-tetapan { margin: 12px; display: flex; flex-direction: column; gap: 10px; }
+.pautan-undang-tetapan h2 { font-size: 15px; margin: 0 0 2px; }
+.pautan-undang-tetapan a { font-size: 14.5px; }

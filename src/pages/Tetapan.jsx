@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { useNavigate, Navigate } from 'react-router-dom'
+import { useNavigate, Navigate, Link } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../lib/auth'
 import { muatNaikGambar, mesejRalat } from '../lib/utils'
@@ -107,6 +107,12 @@ export default function Tetapan() {
         {ralat && <p className="ralat" role="alert">{ralat}</p>}
       </div>
     </form>
+    <div className="kad seksyen pautan-undang-tetapan">
+      <h2 className="kecil-tajuk">Undang-undang</h2>
+      <Link to="/terma">Terma Pengguna</Link>
+      <Link to="/privasi">Dasar Privasi</Link>
+      <Link to="/terma/penjual">Terma Penjual</Link>
+    </div>
     <TutupAkaun user={user} profil={profil} />
     </>
   )

@@ -23,11 +23,13 @@ import EditorBab from './pages/EditorBab'
 import { lazy, Suspense } from 'react'
 import Bayaran from './pages/Bayaran'
 import TermaPenjual from './pages/TermaPenjual'
+import TermaPengguna from './pages/TermaPengguna'
+import DasarPrivasi from './pages/DasarPrivasi'
 const BacaEbook = lazy(() => import('./pages/BacaEbook'))
 import { LogMasuk, Daftar, LupaKataLaluan, TukarKataLaluan } from './pages/Auth'
 
 // Halaman yang tidak memaparkan navigasi bawah
-const TANPA_NAV = ['/log-masuk', '/daftar', '/lupa-kata-laluan', '/tukar-kata-laluan', '/tulis', '/tetapan', '/terma/penjual', '/mesej', '/jual/mohon', '/jual/tambah', '/admin']
+const TANPA_NAV = ['/log-masuk', '/daftar', '/lupa-kata-laluan', '/tukar-kata-laluan', '/tulis', '/tetapan', '/terma/penjual', '/terma', '/privasi', '/mesej', '/jual/mohon', '/jual/tambah', '/admin']
 
 export default function App() {
   const { memuat } = useAuth()
@@ -50,6 +52,8 @@ export default function App() {
         <Route path="/ebook/:id" element={<Suspense fallback={<Memuat />}><BacaEbook /></Suspense>} />
         <Route path="/bayaran/:id" element={<Bayaran />} />
         <Route path="/terma/penjual" element={<TermaPenjual />} />
+        <Route path="/terma" element={<TermaPengguna />} />
+        <Route path="/privasi" element={<DasarPrivasi />} />
         <Route path="/kedai/:username" element={<KedaiPenjual />} />
         <Route path="/jual/mohon" element={<MohonJual />} />
         <Route path="/jual/tambah" element={<BorangBuku />} />
