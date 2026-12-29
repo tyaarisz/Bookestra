@@ -606,3 +606,19 @@ label.btn { cursor: pointer; }
 .tab-skrol::-webkit-scrollbar { display: none; }
 .tab-skrol button { flex: none; padding: 0 12px; white-space: nowrap; }
 .kotak-amaran { border: 1px solid #F5C9C9; background: #FFF5F5; color: #7F1D1D; border-radius: 12px; padding: 12px 14px; font-size: 14px; line-height: 1.6; margin: 4px 0 12px; }
+/* ===== Buku fizikal & penghantaran ===== */
+.amaran-teks { color: #9F1239; }
+.beli-ringkas { display: flex; flex-direction: row; gap: 14px; align-items: flex-start; }
+.beli-ringkas select { margin-left: 8px; border: 1px solid var(--line); border-radius: 8px; padding: 4px 8px; }
+.senarai-kurier { display: flex; flex-direction: column; gap: 8px; margin: 8px 0; }
+.pilihan-kurier { display: flex !important; flex-direction: row !important; align-items: center; gap: 10px; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; cursor: pointer; font-weight: 400 !important; }
+.pilihan-kurier.dipilih { border-color: var(--accent); background: var(--accent-soft); }
+.pilihan-kurier input { accent-color: var(--accent); width: 18px !important; height: 18px; margin: 0; }
+.kad-pesanan { display: flex; flex-direction: column; gap: 8px; }
+.baris-pesanan { display: flex; gap: 12px; align-items: flex-start; }
+.baris-balut { flex-wrap: wrap; gap: 8px; }
+.tag-status { display: inline-block; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+.tag-status.kuning { background: #FDF1E4; color: #A1490B; }
+.tag-status.biru { background: #E7F0FB; color: #1D4F91; }
+.tag-status.hijau { background: var(--accent-soft); color: var(--accent-dark); }
+.tag-status.merah { background: #FDECEC; color: #BE123C; }

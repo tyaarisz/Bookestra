@@ -8,9 +8,9 @@ import { prosesPdf, MAKS_MB } from '../lib/ebook'
 import Icon from '../components/Icon'
 import Kulit from '../components/Kulit'
 import { TopBar, Memuat, Kosong } from '../components/ui'
-import { pecahanHasil, rm, KOMISEN_PLATFORM } from '../lib/terma'
+import { pecahanHasil, rm, KOMISEN_PLATFORM, AMARAN_BERAT } from '../lib/terma'
 
-const KOSONG = { jenis: 'fizikal', pilihan_penerbit: false, tajuk: '', penulis: '', kategori: 'Novel', format: 'Kulit lembut', harga: '', stok: '', sinopsis: '', isbn: '', halaman: '', pra_tempah: false, tarikh_hantar: '', aktif: true, kulit_url: null, gambar: [], komisen_affiliate: '' }
+const KOSONG = { jenis: 'fizikal', pilihan_penerbit: false, tajuk: '', penulis: '', kategori: 'Novel', format: 'Kulit lembut', harga: '', stok: '', sinopsis: '', isbn: '', halaman: '', pra_tempah: false, tarikh_hantar: '', aktif: true, kulit_url: null, gambar: [], komisen_affiliate: '', berat_gram: '' }
 
 export default function BorangBuku() {
   const { id } = useParams()
@@ -30,7 +30,7 @@ export default function BorangBuku() {
   useEffect(() => { statusPenjual(user?.id).then(setSt) }, [user?.id])
   useEffect(() => {
     if (!id) return
-    supabase.from('listings').select('*').eq('id', id).maybeSingle().then(({ data }) => setB(data ? { ...data, harga: String(data.harga), stok: String(data.stok), halaman: data.halaman ?? '', isbn: data.isbn ?? '', sinopsis: data.sinopsis ?? '', tarikh_hantar: data.tarikh_hantar ?? '', komisen_affiliate: data.komisen_affiliate ?? '' } : false))
+    supabase.from('listings').select('*').eq('id', id).maybeSingle().then(({ data }) => setB(data ? { ...data, harga: String(data.harga), stok: String(data.stok), halaman: data.halaman ?? '', isbn: data.isbn ?? '', sinopsis: data.sinopsis ?? '', tarikh_hantar: data.tarikh_hantar ?? '', komisen_affiliate: data.komisen_affiliate ?? '', berat_gram: data.berat_gram ?? '' } : false))
   }, [id])
 
   if (!user) return <Navigate to="/log-masuk" replace />
@@ -64,6 +64,8 @@ export default function BorangBuku() {
     const harga = Number(String(b.harga).replace(',', '.'))
     if (!(harga >= 0)) return setRalat('Harga tidak sah.')
     if (b.jenis === 'ebook' && harga > 0 && harga < 2) return setRalat('Harga ebook berbayar minimum RM2.00 (untuk menampung caj bayaran). Letak 0 untuk ebook percuma.')
+    const berat = parseInt(b.berat_gram || '0', 10)
+    if (b.jenis === 'fizikal' && !(berat >= 1 && berat <= 30000)) return setRalat('Isi berat buku selepas dibungkus (gram), contohnya 350.')
     if (b.jenis === 'ebook' && !pdf && !(id && b.ebook_status === 'sedia')) return setRalat('Sila pilih fail PDF ebook anda.')
     // amaran pendua: buku sendiri dengan tajuk atau ISBN yang sama (termasuk yang dipadam)
     if (!id && !abaiPendua) {
@@ -75,7 +77,7 @@ export default function BorangBuku() {
       jenis: b.jenis, pilihan_penerbit: profil?.peranan === 'penerbit' ? b.pilihan_penerbit : false,
       tajuk: b.tajuk.trim(), penulis: b.penulis.trim(), kategori: b.kategori, format: b.jenis === 'ebook' ? 'Ebook' : b.format, harga,
       stok: parseInt(b.stok || '0', 10), sinopsis: b.sinopsis.trim() || null, isbn: b.isbn.trim() || null,
-      halaman: b.halaman ? parseInt(b.halaman, 10) : null, pra_tempah: b.pra_tempah,
+      halaman: b.halaman ? parseInt(b.halaman, 10) : null, pra_tempah: b.pra_tempah, berat_gram: b.jenis === 'fizikal' ? berat : null,
       tarikh_hantar: b.jenis === 'fizikal' && b.pra_tempah && b.tarikh_hantar ? b.tarikh_hantar : null, aktif: b.aktif, kulit_url: b.kulit_url, gambar: b.gambar,
       komisen_affiliate: st?.penjual?.affiliate_aktif && b.jenis === 'ebook' && harga > 0 && b.komisen_affiliate !== '' ? Number(b.komisen_affiliate) : null,
     }
@@ -169,6 +171,13 @@ export default function BorangBuku() {
           <label>Harga (RM)<input required inputMode="decimal" value={b.harga} onChange={set('harga')} placeholder="0.00" /></label>
           {b.jenis === 'fizikal' ? <label>Stok<input inputMode="numeric" value={b.stok} onChange={set('stok')} placeholder="cth. 50" /></label> : <span />}
         </div>
+        {b.jenis === 'fizikal' && (
+          <label>Berat selepas dibungkus (gram)
+            <input required inputMode="numeric" maxLength={5} value={b.berat_gram} onChange={set('berat_gram')} placeholder="cth. 350" />
+            <span className="kecil amaran-teks">{AMARAN_BERAT}</span>
+            {!st?.penjual?.boleh_hantar && <span className="kecil kelabu">Tambah alamat pickup di <Link to="/jual/hasil">Hasil jualan</Link> supaya pembeli boleh membeli dan membayar kos pos terus di MyBookestra.</span>}
+          </label>
+        )}
         <div className="dua-lajur">
           <label>ISBN (pilihan)<input maxLength={20} value={b.isbn} onChange={set('isbn')} /></label>
           <label>Halaman (pilihan)<input inputMode="numeric" value={b.halaman} onChange={set('halaman')} /></label>

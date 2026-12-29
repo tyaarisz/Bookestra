@@ -3,7 +3,7 @@ import { supabase, AUTHOR_FIELDS } from './supabase'
 export const KATEGORI = ['Novel', 'Puisi', 'Bukan fiksyen', 'Kanak-kanak', 'Antologi', 'Lain-lain']
 export const FORMAT = ['Kulit lembut', 'Kulit keras']
 
-export const LISTING_SELECT = `*, kedai:sellers!listings_seller_id_fkey(user_id, nama_kedai, telefon, aktif, affiliate_aktif,
+export const LISTING_SELECT = `*, kedai:sellers!listings_seller_id_fkey(user_id, nama_kedai, telefon, aktif, affiliate_aktif, boleh_hantar,
   profil:profiles!sellers_user_id_fkey(${AUTHOR_FIELDS}))`
 
 export function rm(n) {

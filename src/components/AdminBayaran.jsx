@@ -48,6 +48,7 @@ export default function AdminBayaran() {
           </select>
         </label>
         {p.berjalan && <p className="kecil ralat">Pusingan ini belum tamat. Jualan baharu masih boleh masuk sebelum {tarikhPendek(p.bayar)}.</p>}
+        <p className="kecil kelabu">Termasuk jualan tertunggak daripada pusingan lepas. Buku fizikal hanya dikira selepas sampai kepada pembeli (atau 7 hari selepas dihantar).</p>
         {baris && <p className="kecil kelabu">{baris.length} penjual · jumlah perlu dibayar <b>{senRm(jumlah)}</b></p>}
       </section>
       {!baris && <Memuat />}
@@ -58,7 +59,7 @@ export default function AdminBayaran() {
             <div><b>{r.nama_kedai}</b> <span className="kecil kelabu">@{r.username}</span><div className="kecil kelabu">{r.bil_jualan} jualan</div></div>
             <div className="hasil-sederhana">{senRm(r.bersih_sen)}</div>
           </div>
-          <div className="kecil kelabu">Kasar {senRm(r.kasar_sen)} − komisen {senRm(r.komisen_sen)} − caj {senRm(r.caj_sen)}{Number(r.affiliate_sen) > 0 ? ` − affiliate ${senRm(r.affiliate_sen)}` : ''}</div>
+          <div className="kecil kelabu">Kasar {senRm(r.kasar_sen)} − komisen {senRm(r.komisen_sen)} − caj {senRm(r.caj_sen)}{Number(r.affiliate_sen) > 0 ? ` − affiliate ${senRm(r.affiliate_sen)}` : ''}{Number(r.caj_lebihan_sen) > 0 ? ` − lebihan berat ${senRm(r.caj_lebihan_sen)}` : ''}</div>
           {r.no_akaun
             ? <div className="kotak-bank"><span><b>{r.nama_bank}</b> · {r.no_akaun} <button type="button" className="tanpa-gaya pautan kecil" onClick={() => salin(r.no_akaun)}>salin</button><br /><span className="kecil">{r.nama_pemegang}</span></span></div>
             : <p className="ralat kecil">Belum ada akaun bank. Minta penjual tambah di halaman Hasil jualan.</p>}

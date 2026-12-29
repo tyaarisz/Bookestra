@@ -50,7 +50,7 @@ export default function TermaPengguna() {
 
         <S no={6} tajuk="Pembelian dan bayaran">
           <p>Harga ditetapkan oleh penjual dan dipaparkan dalam Ringgit Malaysia. Bayaran diproses melalui penyedia pembayaran berlesen, Billplz. Kami tidak menyimpan butiran kad atau akaun bank anda. Ebook dimasukkan ke rak anda sebaik sahaja bayaran disahkan.</p>
-          <p>Ebook biasanya tidak boleh dikembalikan selepas dibeli. Jika ebook rosak, tidak dapat dibaca, atau jauh berbeza daripada penerangannya, hubungi kami dalam tempoh 14 hari dan kami akan menyemak permohonan bayaran balik. Bagi buku fizikal yang anda beli terus daripada penjual (contohnya melalui WhatsApp), urusan bayaran, penghantaran dan pemulangan adalah antara anda dan penjual.</p>
+          <p>Ebook biasanya tidak boleh dikembalikan selepas dibeli. Jika ebook rosak, tidak dapat dibaca, atau jauh berbeza daripada penerangannya, hubungi kami dalam tempoh 14 hari dan kami akan menyemak permohonan bayaran balik. Bagi buku fizikal yang dibayar melalui MyBookestra, kos penghantaran dikira mengikut alamat anda dan kurier yang dipilih, dan bungkusan dihantar melalui EasyParcel. Jika buku tidak dihantar dalam tempoh 7 hari bekerja, anda boleh membatalkan pesanan dan menerima bayaran balik penuh. Bagi buku fizikal yang anda beli terus daripada penjual di luar sistem bayaran MyBookestra (contohnya melalui WhatsApp), urusan bayaran, penghantaran dan pemulangan adalah antara anda dan penjual.</p>
         </S>
 
         <S no={7} tajuk="Program affiliate">

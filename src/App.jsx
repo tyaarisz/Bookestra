@@ -26,17 +26,19 @@ import TermaPenjual from './pages/TermaPenjual'
 import TermaPengguna from './pages/TermaPengguna'
 import DasarPrivasi from './pages/DasarPrivasi'
 import HasilJualan from './pages/HasilJualan'
+import Beli from './pages/Beli'
+import Pesanan from './pages/Pesanan'
 const BacaEbook = lazy(() => import('./pages/BacaEbook'))
 import { LogMasuk, Daftar, LupaKataLaluan, TukarKataLaluan } from './pages/Auth'
 
 // Halaman yang tidak memaparkan navigasi bawah
-const TANPA_NAV = ['/log-masuk', '/daftar', '/lupa-kata-laluan', '/tukar-kata-laluan', '/tulis', '/tetapan', '/terma/penjual', '/terma', '/privasi', '/mesej', '/jual/mohon', '/jual/tambah', '/jual/hasil', '/admin']
+const TANPA_NAV = ['/log-masuk', '/daftar', '/lupa-kata-laluan', '/tukar-kata-laluan', '/tulis', '/tetapan', '/terma/penjual', '/terma', '/privasi', '/mesej', '/jual/mohon', '/jual/tambah', '/jual/hasil', '/beli', '/pesanan', '/admin']
 
 export default function App() {
   const { memuat } = useAuth()
   const { pathname } = useLocation()
   if (memuat) return <div className="app"><Memuat /></div>
-  const nav = !TANPA_NAV.includes(pathname) && !pathname.startsWith('/post/') && !pathname.startsWith('/kedai/buku/') && !pathname.startsWith('/jual/') && !pathname.startsWith('/cerita/') && !pathname.startsWith('/tulis/') && !pathname.startsWith('/ebook/') && !pathname.startsWith('/bayaran/')
+  const nav = !TANPA_NAV.includes(pathname) && !pathname.startsWith('/post/') && !pathname.startsWith('/kedai/buku/') && !pathname.startsWith('/jual/') && !pathname.startsWith('/cerita/') && !pathname.startsWith('/tulis/') && !pathname.startsWith('/ebook/') && !pathname.startsWith('/bayaran/') && !pathname.startsWith('/beli/')
   return (
     <div className={'app' + (nav ? ' ada-nav' : '')}>
       <Routes>
@@ -57,6 +59,8 @@ export default function App() {
         <Route path="/privasi" element={<DasarPrivasi />} />
         <Route path="/kedai/:username" element={<KedaiPenjual />} />
         <Route path="/jual/mohon" element={<MohonJual />} />
+        <Route path="/beli/:id" element={<Beli />} />
+        <Route path="/pesanan" element={<Pesanan />} />
         <Route path="/jual/hasil" element={<HasilJualan />} />
         <Route path="/jual/tambah" element={<BorangBuku />} />
         <Route path="/jual/sunting/:id" element={<BorangBuku />} />

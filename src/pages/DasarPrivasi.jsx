@@ -23,8 +23,8 @@ export default function DasarPrivasi() {
             <li><b>Maklumat akaun:</b> nama paparan, nama pengguna, alamat e-mel, kata laluan (disimpan dalam bentuk yang disulitkan; kami tidak dapat melihatnya), dan peranan anda (pembaca, penulis atau penerbit).</li>
             <li><b>Profil:</b> gambar profil, gambar muka depan, bio dan genre kegemaran yang anda pilih untuk kongsikan.</li>
             <li><b>Kandungan dan aktiviti:</b> post, komen, suka, karya dan bab, undian, mesej, pengikut, simpanan, rak bacaan dan kemajuan membaca.</li>
-            <li><b>Pembelian:</b> rekod pesanan (buku, jumlah, tarikh dan status bayaran). Butiran kad atau akaun bank dimasukkan terus di laman Billplz dan tidak sampai kepada kami.</li>
-            <li><b>Maklumat penjual dan penerbit:</b> nama kedai, nombor telefon, nombor pendaftaran SSM dan maklumat permohonan yang anda hantar.</li>
+            <li><b>Pembelian:</b> rekod pesanan (buku, jumlah, tarikh dan status bayaran), serta nama, nombor telefon dan alamat penghantaran bagi buku fizikal. Butiran kad atau akaun bank dimasukkan terus di laman Billplz dan tidak sampai kepada kami.</li>
+            <li><b>Maklumat penjual dan penerbit:</b> nama kedai, nombor telefon, nombor pendaftaran SSM, alamat pickup, maklumat akaun bank untuk pembayaran hasil jualan, dan maklumat permohonan yang anda hantar.</li>
             <li><b>Affiliate:</b> rekod klik pautan affiliate (nama pengguna perujuk dan masa) serta komisen yang diperoleh.</li>
             <li><b>Maklumat teknikal:</b> log pelayan asas (seperti alamat IP dan jenis pelayar) yang direkodkan oleh penyedia perkhidmatan kami untuk keselamatan.</li>
           </ul>
@@ -34,7 +34,7 @@ export default function DasarPrivasi() {
           <ul>
             <li>mencipta dan mengurus akaun anda, termasuk menghantar e-mel pengesahan dan tetapan semula kata laluan;</li>
             <li>memaparkan profil dan kandungan anda kepada pengguna lain mengikut ciri yang anda gunakan;</li>
-            <li>memproses pembelian, memberi akses ebook, membayar penjual dan mengira komisen affiliate;</li>
+            <li>memproses pembelian, memberi akses ebook, menempah penghantaran buku fizikal, membayar penjual dan mengira komisen affiliate;</li>
             <li>menghantar notifikasi di dalam MyBookestra tentang aktiviti berkaitan akaun anda;</li>
             <li>menyemak permohonan penjual, penerbit dan pengesahan;</li>
             <li>mengekalkan keselamatan, mencegah penipuan dan menyiasat laporan pelanggaran terma;</li>
@@ -44,7 +44,7 @@ export default function DasarPrivasi() {
         </S>
 
         <S no={3} tajuk="Maklumat yang dipaparkan secara awam">
-          <p>Nama paparan, nama pengguna, gambar profil, bio, post, komen dan karya yang diterbitkan boleh dilihat oleh pengguna lain. Alamat e-mel, nombor SSM, rekod pembelian dan kemajuan membaca anda tidak dipaparkan secara awam. Nombor telefon penjual hanya dipaparkan di kedai jika penjual memilih untuk memasukkannya.</p>
+          <p>Nama paparan, nama pengguna, gambar profil, bio, post, komen dan karya yang diterbitkan boleh dilihat oleh pengguna lain. Alamat e-mel, nombor SSM, maklumat bank, rekod pembelian dan kemajuan membaca anda tidak dipaparkan secara awam. Alamat penghantaran anda hanya dilihat oleh penjual buku yang anda beli, untuk tujuan penghantaran. Nombor telefon penjual hanya dipaparkan di kedai jika penjual memilih untuk memasukkannya.</p>
         </S>
 
         <S no={4} tajuk="Pihak yang memproses data bagi pihak kami">
@@ -53,7 +53,8 @@ export default function DasarPrivasi() {
             <li><b>Supabase</b>: pangkalan data, storan fail dan log masuk (pelayan di Singapura);</li>
             <li><b>Netlify</b>: pengehosan laman web;</li>
             <li><b>Billplz</b> (Malaysia): pemprosesan bayaran;</li>
-            <li><b>Resend</b>: penghantaran e-mel akaun.</li>
+            <li><b>Resend</b>: penghantaran e-mel akaun;</li>
+            <li><b>EasyParcel</b> (Malaysia) dan syarikat kurier: penghantaran buku fizikal. Nama, telefon dan alamat penerima serta pengirim dikongsi untuk mencetak airway bill dan menghantar bungkusan.</li>
           </ul>
           <p>Sebahagian penyedia ini menyimpan atau memproses data di luar Malaysia. Kami memilih penyedia yang mempunyai langkah perlindungan data yang munasabah. Kami juga boleh mendedahkan data jika dikehendaki oleh undang-undang atau pihak berkuasa yang sah.</p>
         </S>

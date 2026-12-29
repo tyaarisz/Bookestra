@@ -164,6 +164,11 @@ export default function Buku() {
               : b.ebook_status !== 'sedia'
               ? <button className="btn btn-utama flex1 btn-besar" disabled>Ebook sedang disediakan</button>
               : <button className="btn btn-utama flex1 btn-besar" disabled={beli === 'sibuk' || beli === 'belum'} onClick={dapatkanEbook}>{beli === 'sibuk' ? 'Sebentar…' : Number(b.harga) === 0 ? 'Dapatkan percuma' : `Beli ${rm(b.harga)}`}</button>
+            : b.kedai?.boleh_hantar && b.berat_gram && (b.pra_tempah || (b.stok ?? 0) > 0)
+            ? <>
+                {wa && <a href={wa} target="_blank" rel="noopener noreferrer" className="btn btn-garis btn-ikon-besar" aria-label="Tanya penjual melalui WhatsApp" onClick={rekodMinat}><Icon name="phone" size={22} /></a>}
+                <Link to={`/beli/${b.id}`} className="btn btn-utama flex1 btn-besar"><Icon name="store" size={20} stroke="#fff" />Beli {rm(b.harga)} + pos</Link>
+              </>
             : wa
             ? <a href={wa} target="_blank" rel="noopener noreferrer" className="btn btn-utama flex1 btn-besar" onClick={rekodMinat}><Icon name="phone" size={20} stroke="#fff" width={2} />Hubungi penjual (WhatsApp)</a>
             : <button className="btn btn-utama flex1 btn-besar" onClick={() => nav(`/kedai/${b.kedai?.profil?.username}`)}>Lihat kedai penjual</button>}

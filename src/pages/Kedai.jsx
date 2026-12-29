@@ -214,7 +214,7 @@ export default function Kedai() {
   return (
     <>
       <header className="topbar"><h1 className="topbar-tajuk besar">Kedai</h1>
-        <div className="topbar-kanan">{saya?.penjual?.aktif && <Link to="/jual/tambah" className="btn btn-utama btn-kecil"><Icon name="plus" size={16} stroke="#fff" width={2.4} />Tambah buku</Link>}<Loceng /></div>
+        <div className="topbar-kanan">{user && <Link to="/pesanan" className="btn-ikon" aria-label="Pesanan saya" title="Pesanan saya"><Icon name="store" size={22} /></Link>}{saya?.penjual?.aktif && <Link to="/jual/tambah" className="btn btn-utama btn-kecil"><Icon name="plus" size={16} stroke="#fff" width={2.4} />Tambah buku</Link>}<Loceng /></div>
       </header>
       <div className="suis-karya suis-empat" role="tablist" aria-label="Bahagian Kedai">
         {TAB.map(([v, t]) => (

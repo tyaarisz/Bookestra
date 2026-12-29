@@ -24,6 +24,8 @@ const GAYA = {
   affiliate_tolak: ['megaphone', '#BE123C', 'telah menyemak permohonan program affiliate anda'],
   affiliate_jualan: ['megaphone', '#556B2F', 'menjual ebook melalui pautan affiliate anda. Komisen telah direkodkan!'],
   ebook_terjual: ['bookopen', '#556B2F', 'membeli ebook anda. Ebook telah masuk ke Rak pembeli secara automatik.'],
+  buku_terjual: ['store', '#556B2F', 'membeli buku fizikal anda. Buka Pesanan untuk mencetak airway bill.'],
+  pesanan_dihantar: ['store', '#556B2F', 'telah menghantar buku anda. Jejak penghantaran di halaman Pesanan.'],
 }
 const PASUKAN = ['penjual_lulus', 'penjual_tolak', 'disahkan', 'pengesahan_tolak', 'affiliate_lulus', 'affiliate_tolak']
 
@@ -77,7 +79,7 @@ export default function Notifikasi() {
       <div className="notif-senarai">
         {senarai?.map((n) => {
           const [ikon, warna, ayat] = GAYA[n.jenis] ?? ['bell', '#556B2F', '']
-          const ke = n.jenis === 'ikut' ? `/u/${n.actor.username}` : n.jenis.startsWith('penjual') ? '/jual/mohon' : n.jenis === 'affiliate_jualan' && n.listing_id ? `/kedai/buku/${n.listing_id}` : n.jenis.startsWith('affiliate') ? '/kedai?tab=affiliate' : n.jenis.includes('sah') ? '/tetapan' : n.jenis === 'ebook_terjual' ? `/kedai/${profil?.username}` : n.chapter && n.story ? `/cerita/${n.story.id}/bab/${n.chapter.no}` : n.story ? `/cerita/${n.story.id}` : n.post ? `/post/${n.post.id}` : '#'
+          const ke = n.jenis === 'ikut' ? `/u/${n.actor.username}` : n.jenis.startsWith('penjual') ? '/jual/mohon' : n.jenis === 'affiliate_jualan' && n.listing_id ? `/kedai/buku/${n.listing_id}` : n.jenis.startsWith('affiliate') ? '/kedai?tab=affiliate' : n.jenis.includes('sah') ? '/tetapan' : n.jenis === 'ebook_terjual' ? `/kedai/${profil?.username}` : n.jenis === 'buku_terjual' ? '/pesanan?tab=jualan' : n.jenis === 'pesanan_dihantar' ? '/pesanan' : n.chapter && n.story ? `/cerita/${n.story.id}/bab/${n.chapter.no}` : n.story ? `/cerita/${n.story.id}` : n.post ? `/post/${n.post.id}` : '#'
           const k = kumpulan(n.created_at)
           const tajuk = k !== label ? (label = k) : null
           const petik = n.story ? `${n.story.tajuk}${n.chapter ? ` — Bab ${n.chapter.no}${n.chapter.tajuk ? `: ${n.chapter.tajuk}` : ''}` : ''}` : n.comment?.isi ?? n.post?.isi ?? n.post?.petikan
