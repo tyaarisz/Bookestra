@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useParams, Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../lib/auth'
-import { LISTING_SELECT, rm, pautanWa } from '../lib/kedai'
+import { LISTING_SELECT, rm } from '../lib/kedai'
 import { terimaRef, ambilRef, pautanAffiliate } from '../lib/affiliate'
 import Icon from '../components/Icon'
 import Kulit from '../components/Kulit'
@@ -79,7 +79,6 @@ export default function Buku() {
   if (b === null) return <><TopBar tajuk="" kembali /><Kosong tajuk="Buku tidak ditemui" teks="Buku ini mungkin telah dikeluarkan dari kedai."><Link to="/kedai" className="btn btn-utama">Ke Kedai</Link></Kosong></>
 
   const milik = user?.id === b.seller_id
-  const wa = pautanWa(b.kedai?.telefon, b)
   const salin = () => { navigator.clipboard?.writeText(location.href); alert('Pautan buku disalin.') }
   const ebook = b.jenis === 'ebook'
   const komisen = b.kedai?.affiliate_aktif && b.komisen_affiliate && Number(b.harga) > 0 && ebook ? b.komisen_affiliate : null
@@ -165,13 +164,8 @@ export default function Buku() {
               ? <button className="btn btn-utama flex1 btn-besar" disabled>Ebook sedang disediakan</button>
               : <button className="btn btn-utama flex1 btn-besar" disabled={beli === 'sibuk' || beli === 'belum'} onClick={dapatkanEbook}>{beli === 'sibuk' ? 'Sebentar…' : Number(b.harga) === 0 ? 'Dapatkan percuma' : `Beli ${rm(b.harga)}`}</button>
             : b.kedai?.boleh_hantar && b.berat_gram && (b.pra_tempah || (b.stok ?? 0) > 0)
-            ? <>
-                {wa && <a href={wa} target="_blank" rel="noopener noreferrer" className="btn btn-garis btn-ikon-besar" aria-label="Tanya penjual melalui WhatsApp" onClick={rekodMinat}><Icon name="phone" size={22} /></a>}
-                <Link to={`/beli/${b.id}`} className="btn btn-utama flex1 btn-besar"><Icon name="store" size={20} stroke="#fff" />Beli {rm(b.harga)} + pos</Link>
-              </>
-            : wa
-            ? <a href={wa} target="_blank" rel="noopener noreferrer" className="btn btn-utama flex1 btn-besar" onClick={rekodMinat}><Icon name="phone" size={20} stroke="#fff" width={2} />Hubungi penjual (WhatsApp)</a>
-            : <button className="btn btn-utama flex1 btn-besar" onClick={() => nav(`/kedai/${b.kedai?.profil?.username}`)}>Lihat kedai penjual</button>}
+            ? <Link to={`/beli/${b.id}`} className="btn btn-utama flex1 btn-besar" onClick={rekodMinat}><Icon name="store" size={20} stroke="#fff" />Beli {rm(b.harga)} + pos</Link>
+            : <button className="btn btn-utama flex1 btn-besar" disabled>{b.kedai?.boleh_hantar && b.berat_gram ? 'Stok habis' : 'Belum boleh dibeli'}</button>}
         </div>
       )}
     </div>

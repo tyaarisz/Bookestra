@@ -34,7 +34,8 @@ export default function Admin() {
     } else if (tab === 'bayaran' || tab === 'hantar') {
       setData([])
     } else if (tab === 'penjual') {
-      const { data } = await supabase.from('sellers').select(`*, profil:profiles!sellers_user_id_fkey(${AUTHOR_FIELDS})`).order('created_at', { ascending: false })
+      const [{ data: d0 }, { data: tel }] = await Promise.all([supabase.from('sellers').select(`user_id, nama_kedai, penerangan, aktif, created_at, affiliate_aktif, boleh_hantar, profil:profiles!sellers_user_id_fkey(${AUTHOR_FIELDS})`).order('created_at', { ascending: false }), supabase.rpc('admin_telefon_penjual')])
+      const data = (d0 ?? []).map((x) => ({ ...x, telefon: tel?.find((t) => t.user_id === x.user_id)?.telefon ?? null }))
       setData(data ?? [])
     } else if (tab === 'buku') {
       const { data } = await supabase.from('listings').select('id, tajuk, penulis, jenis, harga, kulit_url, pilihan_editor, aktif, dipadam_at, bil_minat, bil_simpan, kedai:sellers!listings_seller_id_fkey(nama_kedai)').order('created_at', { ascending: false }).limit(200)

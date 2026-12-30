@@ -19,10 +19,11 @@ export default function KedaiPenjual() {
   async function muat() {
     const { data: p } = await supabase.from('profiles').select('*').eq('username', username).maybeSingle()
     if (!p) return setD(null)
-    const { data: s } = await supabase.from('sellers').select('*').eq('user_id', p.id).maybeSingle()
+    const { data: s } = await supabase.from('sellers').select('user_id, nama_kedai, penerangan, aktif, created_at, affiliate_aktif, boleh_hantar').eq('user_id', p.id).maybeSingle()
     if (!s) return setD(null)
     setD({ p, s })
-    setBorang({ nama_kedai: s.nama_kedai, telefon: s.telefon ?? '', penerangan: s.penerangan ?? '' })
+    setBorang({ nama_kedai: s.nama_kedai, telefon: '', penerangan: s.penerangan ?? '' })
+    if (s && user?.id === s.user_id) supabase.rpc('telefon_kedai_saya').then(({ data }) => setBorang((b) => ({ ...b, telefon: data ?? '' })))
     const { data } = await supabase.from('listings').select(LISTING_SELECT).eq('seller_id', p.id).is('dipadam_at', null).order('created_at', { ascending: false })
     setBuku(data ?? [])
   }
@@ -56,14 +57,14 @@ export default function KedaiPenjual() {
         {s.penerangan && <p className="bio">{s.penerangan}</p>}
         {milik && !sunting && (
           <div className="nota-milik kecil">
-            {!s.telefon && <p className="ralat">Tambah nombor telefon supaya pembeli boleh menghubungi anda melalui WhatsApp.</p>}
+            {!s.boleh_hantar && <p className="ralat">Tambah alamat pickup di <Link to="/jual/hasil">Hasil jualan</Link> supaya pembeli boleh membeli buku fizikal anda.</p>}
             <div className="baris baris-balut"><button className="btn btn-garis btn-kecil" onClick={() => setSunting(true)}>Sunting maklumat kedai</button><Link to="/jual/hasil" className="btn btn-garis btn-kecil">Hasil jualan & akaun bank</Link><Link to="/pesanan?tab=jualan" className="btn btn-garis btn-kecil">Pesanan</Link></div>
           </div>
         )}
         {milik && sunting && (
           <form onSubmit={simpan} className="borang">
             <label>Nama kedai<input required minLength={2} maxLength={80} value={borang.nama_kedai} onChange={(e) => setBorang({ ...borang, nama_kedai: e.target.value })} /></label>
-            <label>Telefon / WhatsApp<input inputMode="tel" maxLength={20} value={borang.telefon} onChange={(e) => setBorang({ ...borang, telefon: e.target.value })} placeholder="012-345 6789" /><span className="kecil kelabu">Dipaparkan kepada pembeli melalui butang WhatsApp.</span></label>
+            <label>Telefon perniagaan<input inputMode="tel" maxLength={20} value={borang.telefon} onChange={(e) => setBorang({ ...borang, telefon: e.target.value })} placeholder="012-345 6789" /><span className="kecil kelabu">Untuk dihubungi oleh pasukan MyBookestra. Tidak dipaparkan kepada pembeli.</span></label>
             <label>Penerangan kedai<textarea rows={3} maxLength={600} value={borang.penerangan} onChange={(e) => setBorang({ ...borang, penerangan: e.target.value })} /></label>
             <div className="baris"><button className="btn btn-utama btn-kecil">Simpan</button><button type="button" className="btn btn-garis btn-kecil" onClick={() => setSunting(false)}>Batal</button></div>
           </form>
