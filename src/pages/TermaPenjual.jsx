@@ -55,7 +55,7 @@ export default function TermaPenjual() {
               </tbody>
             </table>
           </div>
-          <p>Ebook percuma (RM0) tidak dikenakan sebarang potongan. Kos penghantaran yang dibayar oleh pembeli bagi buku fizikal tidak dikenakan komisen. Jualan yang anda uruskan terus dengan pembeli di luar sistem bayaran MyBookestra (contohnya melalui WhatsApp) tidak dikenakan komisen, dan pembayaran serta penghantarannya adalah urusan antara anda dan pembeli.</p>
+          <p>Potongan ini dikenakan pada setiap jualan berbayar, termasuk ebook. Hanya ebook yang diberi percuma (harga RM0) tidak dikenakan potongan kerana tiada bayaran dibuat. Kos penghantaran yang dibayar oleh pembeli bagi buku fizikal tidak dikenakan komisen. Semua jualan buku yang disenaraikan di MyBookestra, sama ada ebook atau buku fizikal, mesti dibuat dan dibayar melalui sistem bayaran MyBookestra. Anda tidak boleh meminta atau mengarahkan pembeli membayar di luar MyBookestra (contohnya melalui pindahan bank terus atau WhatsApp) bagi buku yang ditemui di MyBookestra. Pelanggaran syarat ini boleh menyebabkan kedai anda digantung.</p>
           <p>Kadar terkini sentiasa dipaparkan di halaman ini dan semasa anda menetapkan harga buku.</p>
         </S>
 

@@ -66,6 +66,7 @@ export default function BorangBuku() {
     if (b.jenis === 'ebook' && harga > 0 && harga < 2) return setRalat('Harga ebook berbayar minimum RM2.00 (untuk menampung caj bayaran). Letak 0 untuk ebook percuma.')
     const berat = parseInt(b.berat_gram || '0', 10)
     if (b.jenis === 'fizikal' && !(berat >= 1 && berat <= 30000)) return setRalat('Isi berat buku selepas dibungkus (gram), contohnya 350.')
+    if (b.jenis === 'fizikal' && b.aktif && !st?.penjual?.boleh_hantar) return setRalat('Tambah alamat pickup di halaman Hasil jualan dahulu. Buku fizikal hanya boleh dijual dengan penghantaran melalui MyBookestra.')
     if (b.jenis === 'ebook' && !pdf && !(id && b.ebook_status === 'sedia')) return setRalat('Sila pilih fail PDF ebook anda.')
     // amaran pendua: buku sendiri dengan tajuk atau ISBN yang sama (termasuk yang dipadam)
     if (!id && !abaiPendua) {
@@ -175,7 +176,7 @@ export default function BorangBuku() {
           <label>Berat selepas dibungkus (gram)
             <input required inputMode="numeric" maxLength={5} value={b.berat_gram} onChange={set('berat_gram')} placeholder="cth. 350" />
             <span className="kecil amaran-teks">{AMARAN_BERAT}</span>
-            {!st?.penjual?.boleh_hantar && <span className="kecil kelabu">Tambah alamat pickup di <Link to="/jual/hasil">Hasil jualan</Link> supaya pembeli boleh membeli dan membayar kos pos terus di MyBookestra.</span>}
+            {!st?.penjual?.boleh_hantar && <span className="kecil ralat">Wajib: tambah alamat pickup di <Link to="/jual/hasil">Hasil jualan</Link> sebelum menerbitkan buku fizikal.</span>}
           </label>
         )}
         <div className="dua-lajur">

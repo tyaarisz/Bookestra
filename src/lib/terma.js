@@ -1,7 +1,7 @@
 // Tukar nilai ini setiap kali Terma Penjual dikemas kini dengan ketara.
 // Permohonan penjual merekodkan versi yang dipersetujui.
-export const TERMA_PENJUAL_VERSI = '2026-12.3'
-export const TERMA_PENJUAL_TARIKH = '29 Disember 2026'
+export const TERMA_PENJUAL_VERSI = '2026-12.4'
+export const TERMA_PENJUAL_TARIKH = '30 Disember 2026'
 export const EMEL_HUBUNGI = 'bookestra.my@gmail.com'
 
 // Terma Pengguna & Dasar Privasi. Tukar versi bila kandungan berubah dengan ketara;

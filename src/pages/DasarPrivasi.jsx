@@ -44,7 +44,7 @@ export default function DasarPrivasi() {
         </S>
 
         <S no={3} tajuk="Maklumat yang dipaparkan secara awam">
-          <p>Nama paparan, nama pengguna, gambar profil, bio, post, komen dan karya yang diterbitkan boleh dilihat oleh pengguna lain. Alamat e-mel, nombor SSM, maklumat bank, rekod pembelian dan kemajuan membaca anda tidak dipaparkan secara awam. Alamat penghantaran anda hanya dilihat oleh penjual buku yang anda beli, untuk tujuan penghantaran. Nombor telefon penjual hanya dipaparkan di kedai jika penjual memilih untuk memasukkannya.</p>
+          <p>Nama paparan, nama pengguna, gambar profil, bio, post, komen dan karya yang diterbitkan boleh dilihat oleh pengguna lain. Alamat e-mel, nombor SSM, maklumat bank, rekod pembelian dan kemajuan membaca anda tidak dipaparkan secara awam. Alamat penghantaran anda hanya dilihat oleh penjual buku yang anda beli, untuk tujuan penghantaran. Nombor telefon penjual tidak dipaparkan kepada orang awam.</p>
         </S>
 
         <S no={4} tajuk="Pihak yang memproses data bagi pihak kami">

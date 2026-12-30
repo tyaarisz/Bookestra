@@ -79,14 +79,15 @@ export default function MohonJual() {
         <label>Nama kedai / jenama<input required minLength={2} maxLength={80} value={b.nama_kedai} onChange={set('nama_kedai')} placeholder="cth. Aisyah Rahman Books" /></label>
         <label><span>No. pendaftaran SSM{b.jenis === 'penulis' && <span className="kelabu"> (pilihan)</span>}</span><input maxLength={40} required={b.jenis === 'penerbit'} value={b.ssm} onChange={set('ssm')} placeholder="cth. 202401012345" /></label>
         <label>Buku yang akan dijual<textarea required minLength={3} maxLength={1000} rows={3} value={b.buku_dijual} onChange={set('buku_dijual')} placeholder="Tajuk, ISBN atau pautan ke buku anda" /></label>
-        <label>Telefon / WhatsApp perniagaan<input required inputMode="tel" maxLength={20} value={b.telefon} onChange={set('telefon')} placeholder="012-345 6789" /><span className="kecil kelabu">Dipaparkan kepada pembeli hanya selepas diluluskan.</span></label>
+        <label>Telefon perniagaan<input required inputMode="tel" maxLength={20} value={b.telefon} onChange={set('telefon')} placeholder="012-345 6789" /><span className="kecil kelabu">Untuk dihubungi oleh pasukan MyBookestra. Tidak dipaparkan kepada pembeli.</span></label>
         <div className="kotak-hasil">
           <b>Ringkasan kadar penjual</b>
           <ul className="senarai-kadar">
-            <li>Komisen platform <b>{Math.round(KOMISEN_PLATFORM * 100)}%</b> daripada harga buku bagi setiap jualan melalui MyBookestra</li>
+            <li>Semua jualan, <b>ebook dan buku fizikal</b>, dibuat dan dibayar terus di MyBookestra</li>
+            <li>Komisen platform <b>{Math.round(KOMISEN_PLATFORM * 100)}%</b> daripada harga buku bagi setiap jualan</li>
             <li>Caj pemprosesan bayaran Billplz <b>{rm(CAJ_BAYARAN)}</b> sejualan</li>
             <li>Hasil jualan dibayar <b>dua kali sebulan</b> (1hb dan 16hb), tanpa amaun minimum</li>
-            <li>Ebook percuma dan jualan terus melalui WhatsApp tidak dikenakan potongan</li>
+            <li>Tiada potongan hanya bagi ebook yang diberi percuma (harga RM0)</li>
             <li>Buku fizikal: <b>isi berat sebenar</b>. Jika berat yang disahkan kurier lebih tinggi, 100% caj tambahan ditanggung oleh penjual</li>
           </ul>
         </div>

@@ -47,7 +47,7 @@ export default function Beli() {
     setSibuk('')
     const msg = data?.ralat || (error && (await error.context?.json?.().catch(() => null))?.ralat)
     if (error || !data?.kadar) return setRalat(msg || 'Kos pos tidak dapat disemak. Cuba lagi.')
-    if (!data.kadar.length) return setRalat('J&T Express dan Poslaju tidak tersedia untuk poskod ini. Hubungi penjual melalui WhatsApp.')
+    if (!data.kadar.length) return setRalat('J&T Express dan Poslaju tidak tersedia untuk poskod ini. Cuba alamat lain atau hubungi kami di bookestra.my@gmail.com.')
     setKadar(data.kadar); setPilih(data.kadar[0].service_id)
   }
 
