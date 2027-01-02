@@ -6,13 +6,14 @@ import { useAuth } from '../lib/auth'
 import { masaLalu } from '../lib/utils'
 import AdminBayaran from '../components/AdminBayaran'
 import AdminHantar from '../components/AdminHantar'
+import AdminStatistik from '../components/AdminStatistik'
 import { Avatar, Lencana, Disahkan, TopBar, Memuat, Kosong } from '../components/ui'
 
-const TAB = [['menunggu', 'Penjual baru'], ['pengesahan', 'Pengesahan ✓'], ['bayaran', 'Bayaran'], ['hantar', 'Penghantaran'], ['affiliate', 'Affiliate'], ['penjual', 'Penjual'], ['buku', 'Buku'], ['laporan', 'Laporan']]
+const TAB = [['statistik', 'Statistik'], ['menunggu', 'Penjual baru'], ['pengesahan', 'Pengesahan ✓'], ['bayaran', 'Bayaran'], ['hantar', 'Penghantaran'], ['affiliate', 'Affiliate'], ['penjual', 'Penjual'], ['buku', 'Buku'], ['laporan', 'Laporan']]
 
 export default function Admin() {
   const { profil, user, memuat } = useAuth()
-  const [tab, setTab] = useState(() => new URLSearchParams(window.location.search).get('tab') || 'menunggu')
+  const [tab, setTab] = useState(() => new URLSearchParams(window.location.search).get('tab') || 'statistik')
   const [data, setData] = useState(null)
 
   async function muat() {
@@ -31,7 +32,7 @@ export default function Admin() {
         supabase.from('sellers').select(`user_id, nama_kedai, profil:profiles!sellers_user_id_fkey(${AUTHOR_FIELDS})`).eq('affiliate_aktif', true).order('nama_kedai'),
       ])
       setData([...(m.data ?? []).map((x) => ({ ...x, _m: true })), ...(k.data ?? []).map((x) => ({ ...x, id: 'k' + x.affiliate_id, _k: true })), ...(a.data ?? []).map((x) => ({ ...x, id: 'a' + x.user_id, _a: true }))])
-    } else if (tab === 'bayaran' || tab === 'hantar') {
+    } else if (tab === 'bayaran' || tab === 'hantar' || tab === 'statistik') {
       setData([])
     } else if (tab === 'penjual') {
       const [{ data: d0 }, { data: tel }] = await Promise.all([supabase.from('sellers').select(`user_id, nama_kedai, penerangan, aktif, created_at, affiliate_aktif, boleh_hantar, profil:profiles!sellers_user_id_fkey(${AUTHOR_FIELDS})`).order('created_at', { ascending: false }), supabase.rpc('admin_telefon_penjual')])
@@ -132,8 +133,9 @@ export default function Admin() {
         {TAB.map(([v, t]) => <button key={v} role="tab" aria-selected={tab === v} className={tab === v ? 'aktif' : ''} onClick={() => setTab(v)}>{t}</button>)}
       </div>
       {data === null && <Memuat />}
-      {tab !== 'bayaran' && tab !== 'hantar' && data?.length === 0 && <Kosong ikon="check" tajuk="Tiada apa-apa di sini" teks={{ menunggu: 'Tiada permohonan penjual yang menunggu.', pengesahan: 'Tiada permohonan pengesahan.', affiliate: 'Tiada permohonan, komisen tertunggak atau penjual affiliate.', penjual: 'Belum ada penjual.', buku: 'Belum ada buku di Kedai.', laporan: 'Tiada laporan baharu.' }[tab]} />}
+      {!['bayaran', 'hantar', 'statistik'].includes(tab) && data?.length === 0 && <Kosong ikon="check" tajuk="Tiada apa-apa di sini" teks={{ menunggu: 'Tiada permohonan penjual yang menunggu.', pengesahan: 'Tiada permohonan pengesahan.', affiliate: 'Tiada permohonan, komisen tertunggak atau penjual affiliate.', penjual: 'Belum ada penjual.', buku: 'Belum ada buku di Kedai.', laporan: 'Tiada laporan baharu.' }[tab]} />}
 
+      {tab === 'statistik' && <AdminStatistik />}
       {tab === 'bayaran' && <AdminBayaran />}
       {tab === 'hantar' && <AdminHantar />}
       {tab === 'affiliate' && data?.some((x) => x._m) && <h2 className="seksyen-tajuk seksyen-luar">Permohonan program affiliate</h2>}

@@ -622,3 +622,16 @@ label.btn { cursor: pointer; }
 .tag-status.biru { background: #E7F0FB; color: #1D4F91; }
 .tag-status.hijau { background: var(--accent-soft); color: var(--accent-dark); }
 .tag-status.merah { background: #FDECEC; color: #BE123C; }
+/* ===== Statistik admin ===== */
+.stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 8px 0; }
+@media (min-width: 560px) { .stat-grid { grid-template-columns: repeat(4, 1fr); } }
+.stat-kad { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; background: var(--bg); }
+.stat-nilai { font-size: 22px; font-weight: 800; color: var(--accent-dark); line-height: 1.2; }
+.stat-label { font-size: 13px; font-weight: 600; margin-top: 2px; }
+.stat-kecil { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.stat-subtajuk { font-size: 14px; margin: 14px 0 6px; }
+.stat-carta { display: flex; align-items: flex-end; gap: 4px; height: 130px; padding-top: 16px; }
+.stat-lajur { flex: 1; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 2px; min-width: 0; }
+.stat-bar { width: 100%; max-width: 26px; min-height: 2px; background: var(--accent); border-radius: 4px 4px 0 0; }
+.stat-bil { font-size: 10px; color: var(--muted); height: 12px; }
+.stat-tarikh { font-size: 10px; color: var(--muted); }
